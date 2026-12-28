@@ -1,0 +1,61 @@
+# mos-lookout
+
+A plugin for [MOS](https://docs.mos-official.net/), the Modular Operating System for NAS (network-attached storage) and homelab servers. It is a log checker: it reads the server's logs (syslog, Docker, libvirt, the MOS API, SnapRAID, Samba, nginx), finds lines that are known errors, and says for each what it means, what to check, how sure that is and whether it is harmless. It is made for troubleshooting disks, btrfs, ZFS, XFS, SMB shares, NVMe drives, containers and virtual machines without searching the web for every line.
+
+## Install
+
+Open Settings, System Configuration, MOS Hub Settings and add [mos-templates](https://github.com/luuvasara/mos-templates), the list of our plugins and app templates: `https://github.com/luuvasara/mos-templates`. Then install "Lookout" from the hub.
+
+To build the package yourself: `./build.sh` (needs git and Docker) writes `dist/lookout-*.deb`. `./test.sh` runs the tests.
+
+## Use
+
+The plugin checks the logs once a minute and reads only new lines. The page has three tabs:
+
+- **Findings**: what turned up, heaviest first, with how often and from when to when. Open a row for the meaning, what to check and the latest line.
+- **Known errors**: every entry, with search.
+- **Settings**: notifications (default off), containers whose output is checked too (default none), muted entries, watching on or off.
+
+Lines that the logs already held at the first check after a restart are listed and not notified.
+
+From a terminal: `mos-lookout scan`, `status`, `rules`, `check-rules`, `clear`.
+
+## Your own entries
+
+`/boot/optional/plugins/lookout/custom-rules.json`, at most 1 MiB and 200 entries:
+
+```json
+{"rules": [{
+  "id": "my-ups-lost",
+  "category": "power",
+  "name": "UPS not reachable",
+  "pattern": "Communications with UPS .* lost",
+  "log_sources": ["syslog"],
+  "severity": "warning",
+  "description": "The server cannot ask the UPS for its state.",
+  "recommendation": "Check the USB cable."
+}]}
+```
+
+`pattern` is a [Go regular expression](https://pkg.go.dev/regexp/syntax), at most 1000 characters, matched without regard to case. It has no look-ahead. `exclude_pattern`, `exclude_previous` (skip when one of the five lines before matches), `rate` (`{"count":10,"seconds":300}`) and `containers` (the entry reads container output only) work as in the shipped list, `kb/rules.json`. `log_sources`: syslog, docker, libvirt, api, mergerfs, snapraid; left out, the entry reads all. A shipped entry cannot be replaced; mute it instead. `mos-lookout check-rules` says which entries are refused and why.
+
+The form is that of [Lookout for Unraid](https://github.com/luuvasara/unraid-lookout), so entries can be moved between the two. That one ignores the extra fields, and does not read the classes api, mergerfs and snapraid.
+
+## Privacy and wear
+
+Nothing is sent off the server. Findings and reading positions are kept in memory, in `/var/lib/mos-lookout`, like MOS's logs: they start anew after a restart. The flash drive is written only when you save settings. Notifications hold the entry's text and the name of the log, never the log line.
+
+## Limits
+
+- Only known lines are found. An empty list does not mean that all is well.
+- Times come from the log line; a line without one gets the time it was read.
+- A log that is replaced twice between two checks loses the older part. Of a log seen for the first time, the last 16 MiB are read.
+- A container can print any line, so only the entries about containers are applied to container output.
+- Disks are named as the log names them; there is no table from a name to a drive.
+- MOS's own log page is unchanged.
+
+## Uninstall
+
+Removing the plugin in MOS removes its cron job, its findings and its settings. No log is changed.
+
+GPL-2.0, see `LICENSE`.

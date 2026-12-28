@@ -1,0 +1,267 @@
+unraid-samples.txt	3	disk-emulated-slow
+unraid-samples.txt	4	btrfs-dev-missing
+unraid-samples.txt	5	xfs-corruption
+unraid-samples.txt	6	docker-layer-not-exist
+unraid-samples.txt	7	realtek-tcp-failure
+unraid-samples.txt	8	usb-disconnect
+unraid-samples.txt	9	mcelog-dimm-prefill
+unraid-samples.txt	10	fcp-hack-attempt
+unraid-samples.txt	11	
+unraid-samples.txt	12	
+unraid-samples.txt	13	
+unraid-samples.txt	14	
+unraid-samples.txt	16	
+unraid-samples.txt	17	
+unraid-samples.txt	18	
+unraid-samples.txt	19	
+unraid-samples.txt	20	
+unraid-samples.txt	21	
+unraid-samples.txt	22	
+unraid-samples.txt	23	
+unraid-samples.txt	24	
+unraid-samples.txt	25	
+unraid-samples.txt	26	
+unraid-samples.txt	27	
+unraid-samples.txt	28	
+unraid-samples.txt	29	
+unraid-samples.txt	30	
+unraid-samples.txt	32	
+unraid-samples.txt	34	mce-hardware-error
+unraid-samples.txt	35	flash-config-lost
+unraid-samples.txt	36	shucked-drive-no-power
+unraid-samples.txt	37	ata-link-slow
+unraid-samples.txt	38	ata-link-slow
+unraid-samples.txt	39	acpi-bios-error
+unraid-samples.txt	40	pm2-unraid-api-warning
+unraid-samples.txt	41	temperature-high
+unraid-samples.txt	42	nginx-error
+unraid-samples.txt	43	edac-memory-error
+unraid-samples.txt	44	login-failure
+unraid-samples.txt	45	login-failure
+unraid-samples.txt	46	ups-on-battery
+unraid-samples.txt	47	ups-low-battery,ups-on-battery
+unraid-samples.txt	48	btrfs-readonly
+unraid-samples.txt	49	nic-link-down
+unraid-samples.txt	50	bond-link-down
+unraid-samples.txt	52	mce-logged
+unraid-samples.txt	53	mce-logged
+unraid-samples.txt	54	mce-logged
+unraid-samples.txt	55	mce-logged
+unraid-samples.txt	56	mce-corrected
+unraid-samples.txt	57	mce-corrected
+unraid-samples.txt	58	mce-corrected
+unraid-samples.txt	59	mce-corrected
+unraid-samples.txt	60	mce-corrected
+unraid-samples.txt	61	mce-corrected
+unraid-samples.txt	62	mce-corrected
+unraid-samples.txt	63	mce-hardware-error
+unraid-samples.txt	64	mce-hardware-error
+unraid-samples.txt	65	mce-hardware-error
+unraid-samples.txt	66	mce-hardware-error
+unraid-samples.txt	67	mce-hardware-error
+unraid-samples.txt	68	mce-hardware-error
+unraid-samples.txt	69	edac-uncorrected
+unraid-samples.txt	70	edac-uncorrected
+unraid-samples.txt	71	edac-memory-error
+unraid-samples.txt	73	
+unraid-samples.txt	74	
+unraid-samples.txt	75	
+unraid-samples.txt	76	
+unraid-samples.txt	77	
+unraid-samples.txt	78	pcie-aer-correctable
+unraid-samples.txt	79	
+unraid-samples.txt	80	
+unraid-samples.txt	81	nic-tx-timeout
+unraid-samples.txt	82	pcie-aer-uncorrectable
+unraid-samples.txt	83	
+unraid-samples.txt	84	nginx-auth-request-504
+unraid-samples.txt	85	
+unraid-samples.txt	87	mover-stuck
+unraid-samples.txt	88	mover-stuck
+unraid-samples.txt	89	split-lock-detection
+unraid-samples.txt	90	fcp-unknown-plugin
+unraid-samples.txt	91	parity-check-tuning
+unraid-samples.txt	92	realtek-system-freeze
+unraid-samples.txt	93	nic-tx-timeout
+unraid-samples.txt	94	nic-tx-timeout
+unraid-samples.txt	95	nic-tx-timeout
+unraid-samples.txt	96	pcie-aer-correctable
+unraid-samples.txt	97	pcie-aer-correctable
+unraid-samples.txt	98	pcie-aer-uncorrectable
+unraid-samples.txt	99	pcie-aer-uncorrectable
+unraid-samples.txt	100	docker-oom-killed
+unraid-samples.txt	101	docker-oom-killed
+unraid-samples.txt	103	docker-oom-killed
+unraid-samples.txt	104	docker-oom-killed
+unraid-samples.txt	105	docker-oom-killed
+unraid-samples.txt	106	
+unraid-samples.txt	107	nginx-error
+unraid-samples.txt	108	nginx-auth-request-504
+unraid-samples.txt	109	nginx-upstream-timeout
+unraid-samples.txt	110	login-failure
+unraid-samples.txt	111	login-failure
+unraid-samples.txt	112	login-failure
+unraid-samples.txt	113	segfault
+unraid-samples.txt	114	segfault
+unraid-samples.txt	115	btrfs-io-failure
+unraid-samples.txt	116	btrfs-io-failure
+unraid-samples.txt	117	btrfs-io-failure
+unraid-samples.txt	118	btrfs-device-error-counts
+unraid-samples.txt	119	
+unraid-samples.txt	120	nvme-controller-down
+unraid-samples.txt	121	nvme-controller-down
+unraid-samples.txt	122	nvme-controller-down
+unraid-samples.txt	123	
+unraid-samples.txt	124	
+unraid-samples.txt	125	vm-disk-missing
+unraid-samples.txt	126	vm-disk-missing
+unraid-samples.txt	127	compose-stack-failed
+unraid-samples.txt	128	compose-stack-failed
+unraid-samples.txt	129	
+unraid-samples.txt	130	ud-remote-mount-failed
+unraid-samples.txt	132	parity-corrected-p
+unraid-samples.txt	133	parity-corrected-q
+unraid-samples.txt	134	parity-recurring-errors
+unraid-samples.txt	135	
+unraid-samples.txt	136	parity-errors-after-hw-swap
+unraid-samples.txt	137	md-read-error
+unraid-samples.txt	138	md-write-error
+unraid-samples.txt	139	disk-disabled
+unraid-samples.txt	140	array-failed-device-misleading
+unraid-samples.txt	141	smart-udma-crc
+unraid-samples.txt	142	smart-reallocated
+unraid-samples.txt	143	smart-pending-ssd-firmware
+unraid-samples.txt	144	sense-key-medium-error
+unraid-samples.txt	145	disk-spin-up-fail
+unraid-samples.txt	146	disk-wrong-size
+unraid-samples.txt	147	io-error-generic
+unraid-samples.txt	148	io-error-generic
+unraid-samples.txt	149	io-error-generic
+unraid-samples.txt	150	io-error-generic
+unraid-samples.txt	151	ata-uncorrectable
+unraid-samples.txt	152	
+unraid-samples.txt	153	disk-spin-up-fail,usb-enclosure-disconnect
+unraid-samples.txt	154	btrfs-csum-failed
+unraid-samples.txt	155	btrfs-degraded
+unraid-samples.txt	156	btrfs-transid-verify
+unraid-samples.txt	157	btrfs-no-space-plenty-free
+unraid-samples.txt	158	btrfs-dev-extents
+unraid-samples.txt	159	unmountable-after-power-loss
+unraid-samples.txt	160	unmountable-after-upgrade
+unraid-samples.txt	161	cache-pool-wrong-state
+unraid-samples.txt	162	shfs-no-space
+unraid-samples.txt	163	shfs-cache-full
+unraid-samples.txt	164	shfs-assertion-shares-empty
+unraid-samples.txt	165	smb-access-denied
+unraid-samples.txt	166	docker-no-space
+unraid-samples.txt	167	docker-no-space
+unraid-samples.txt	168	docker-permission-denied-oci
+unraid-samples.txt	169	docker-sqlite-locked
+unraid-samples.txt	170	docker-service-failed
+unraid-samples.txt	171	docker-daemon-error
+unraid-samples.txt	172	docker-daemon-error
+unraid-samples.txt	173	
+unraid-samples.txt	174	macvlan-call-trace
+unraid-samples.txt	175	nfs-stale-handle
+unraid-samples.txt	176	macvlan-conflict
+unraid-samples.txt	177	mcelog-amd-false-alarm
+unraid-samples.txt	178	mcelog-amd-false-alarm
+unraid-samples.txt	179	task-hung
+unraid-samples.txt	180	usb-flash-errors
+unraid-samples.txt	181	usb-enumerate-fail
+unraid-samples.txt	182	usb-enumerate-fail
+unraid-samples.txt	183	s3-sleep-hba-issue
+unraid-samples.txt	184	oom-fork-inotify
+unraid-samples.txt	185	var-log-full
+unraid-samples.txt	186	plex-tmpfs-white-screen
+unraid-samples.txt	187	emhttp-php-memory-exhausted,plex-tmpfs-white-screen
+unraid-samples.txt	188	call-trace
+unraid-samples.txt	189	kernel-panic
+unraid-samples.txt	190	unclean-shutdown
+unraid-samples.txt	191	libvirt-no-space
+unraid-samples.txt	192	libvirt-failed-start
+unraid-samples.txt	193	vm-gpu-code43
+unraid-samples.txt	194	vfio-passthrough-fail
+unraid-samples.txt	195	vfio-passthrough-fail
+unraid-samples.txt	196	mover-permission-denied
+unraid-samples.txt	197	mover-rsync-vanished
+unraid-samples.txt	198	slow-array-writes
+unraid-samples.txt	199	slow-parity-check
+unraid-samples.txt	200	ntp-not-synced
+unraid-samples.txt	201	stp-topology-change
+unraid-samples.txt	202	wireguard-handshake-fail
+unraid-samples.txt	203	plugin-error
+unraid-samples.txt	204	zfs-checksum-error
+unraid-samples.txt	205	zfs-pool-degraded
+unraid-samples.txt	206	smb-max-connections
+unraid-samples.txt	207	mover-rsync-xattr-btrfs
+unraid-samples.txt	208	mover-rsync-code23
+unraid-samples.txt	209	php-fpm-max-children
+unraid-samples.txt	210	file-integrity-hash-mismatch
+unraid-samples.txt	211	smb-no-path-service
+unraid-samples.txt	212	rpc-statd-nfs-failure
+unraid-samples.txt	213	ntp-clock-unsynchronized
+unraid-samples.txt	215	ata-model-mismatch
+unraid-samples.txt	216	ata-revalidation-failed
+unraid-samples.txt	217	ata-device-disabled
+unraid-samples.txt	218	ata-device-detached
+unraid-samples.txt	219	ata-link-slow
+unraid-samples.txt	220	emhttpd-device-offline
+unraid-samples.txt	223	
+unraid-samples.txt	224	
+unraid-samples.txt	225	
+unraid-samples.txt	226	
+unraid-samples.txt	227	
+unraid-samples.txt	228	
+unraid-samples.txt	229	webgui-stalled
+unraid-samples.txt	230	webgui-stalled
+unraid-samples.txt	231	webgui-stalled
+unraid-samples.txt	232	
+unraid-samples.txt	233	
+oom-global-sysrq.log	1	
+oom-global-sysrq.log	2	
+oom-global-sysrq.log	3	
+oom-global-sysrq.log	4	
+oom-global-sysrq.log	5	docker-oom-killed
+oom-global-sysrq.log	6	docker-oom-killed
+oom-global-sysrq.log	7	docker-oom-killed
+oom-host.log	1	docker-oom-killed
+oom-host.log	2	docker-oom-killed
+oom-host.log	3	docker-oom-killed
+oom-host.log	4	docker-oom-killed
+oom-hostile.log	1	docker-oom-killed
+oom-hostile.log	2	docker-oom-killed
+oom-hostile.log	3	docker-oom-killed
+oom-hostile.log	4	docker-oom-killed
+oom-memcg-dump-5x.log	1	docker-oom-killed
+oom-memcg-dump-5x.log	2	
+oom-memcg-dump-5x.log	3	
+oom-memcg-dump-5x.log	4	
+oom-memcg-dump-5x.log	5	
+oom-memcg-dump-5x.log	6	
+oom-memcg-dump-5x.log	7	
+oom-memcg-dump-5x.log	8	
+oom-memcg-dump-5x.log	9	docker-oom-killed
+oom-memcg-dump-5x.log	10	docker-oom-killed
+oom-memcg-dump.log	1	docker-oom-killed
+oom-memcg-dump.log	2	
+oom-memcg-dump.log	3	
+oom-memcg-dump.log	4	
+oom-memcg-dump.log	5	
+oom-memcg-dump.log	6	
+oom-memcg-dump.log	7	
+oom-memcg-dump.log	8	
+oom-memcg-dump.log	9	
+oom-memcg-dump.log	10	docker-oom-killed
+oom-memcg-dump.log	11	docker-oom-killed
+oom-memcg.log	1	docker-oom-killed
+oom-memcg.log	2	
+oom-memcg.log	3	
+oom-memcg.log	4	docker-oom-killed
+oom-memcg.log	5	docker-oom-killed
+oom-plex.log	1	docker-oom-killed
+oom-plex.log	2	docker-oom-killed
+oom-plex.log	3	docker-oom-killed
+oom-vm.log	1	docker-oom-killed
+oom-vm.log	2	docker-oom-killed
+oom-vm.log	3	docker-oom-killed

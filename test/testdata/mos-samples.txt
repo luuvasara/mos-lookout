@@ -1,0 +1,68 @@
+# <rule id> TAB <class> TAB <log line>. Made from the format strings the rule cites, or seen on a lab boot.
+# ! as the id: no rule may match. A class "container" is a container's own output.
+parity-corrected-p	syslog	Dec 27 10:01:02 MOS kernel: [   66.1] nmd: recovery thread: P corrected, sector=1234
+parity-corrected-q	syslog	Dec 27 10:01:02 MOS kernel: nmd: recovery thread: Q corrected, sector=1234
+parity-errors-after-hw-swap	syslog	Dec 27 10:01:02 MOS kernel: nmd: recovery thread: P incorrect, sector=1234
+parity-recurring-errors	syslog	Dec 27 10:01:02 MOS kernel: nmd: recovery thread: PQ incorrect, sector=1234
+md-read-error	syslog	Dec 27 10:01:02 MOS kernel: nmd: disk3 read error, sector=99
+md-write-error	syslog	Dec 27 10:01:02 MOS kernel: nmd: disk3 write error, sector=99
+nmd-multiple-disk-errors	syslog	Dec 27 10:01:02 MOS kernel: nmd: recovery thread: multiple disk errors, sector=8
+nmd-superblock-unreadable	syslog	Dec 27 10:01:02 MOS kernel: nmd: invalid superblock checksum
+nmd-superblock-write	syslog	Dec 27 10:01:02 MOS kernel: nmd: could not write superblock file: /boot/config/nonraid.dat
+nmd-import-lock	syslog	Dec 27 10:01:02 MOS kernel: [   66.174258] nmd: import disk0: lock_bdev error: -13
+nmd-import-missing	syslog	Dec 27 10:01:02 MOS kernel: [   66.174260] nmd: import_slot: 0 missing
+nmd-import-wrong	syslog	Dec 27 10:01:02 MOS kernel: nmd: import_slot: 2 wrong
+nmd-start-refused	syslog	Dec 27 10:01:02 MOS kernel: nmd: start_array: active data disk 2 not imported
+nmd-resync-cancelled	syslog	Dec 27 10:01:02 MOS kernel: nmd: recovery thread: exit status: -4
+nmd-resync-failed	syslog	Dec 27 10:01:02 MOS kernel: nmd: recovery thread: exit status: -5
+nmd-error-log-stopped	syslog	Dec 27 10:01:02 MOS kernel: nmd: recovery thread: stopped logging
+!	syslog	Dec 27 10:01:02 MOS kernel: nmd: recovery thread: exit status: 0
+!	syslog	Dec 27 10:01:02 MOS kernel: nmd: sync done. time=812sec
+!	syslog	Dec 27 10:01:02 MOS kernel: nmdcmd (30): import 29
+!	syslog	Dec 27 10:01:02 MOS kernel: nmd: import_slot: 29 empty
+!	syslog	Dec 27 10:01:02 MOS kernel: nmd: nonRAID: unRAID compatible driver 2.9.40 installed
+mos-nonraid-ambiguous	syslog	Dec 27 10:01:02 MOS root: Can't mount nonraid pool media, disk2 is ambiguous. Please remove or wipe the replaced old disk.
+mos-nonraid-not-mounted	syslog	Dec 27 10:01:02 MOS root: Can't mount nonraid disks, nonraid status: ERROR:NO_DATA_DISKS
+mos-encrypted-no-key	syslog	Dec 27 10:01:02 MOS root: Can't mount encrypted pool fast without passphrase or keyfile
+mos-encrypted-no-key	syslog	Dec 27 10:01:02 MOS root: Can't mount encrypted disk2 from pool: media without passphrase or keyfile
+mos-vpool-failed	syslog	Dec 27 10:01:02 MOS root: Automount from Virtual MergerFS Pool all failed!
+mos-vpool-path-missing	syslog	Dec 27 10:01:02 MOS root: Path /mnt/a/x not found, Virtual MergerFS Pool all not mounted!
+mos-remote-mount-failed	syslog	Dec 27 10:01:02 MOS root: Error mounting NFS share: media from server: nas
+mos-docker-not-ready	syslog	Dec 27 10:01:02 MOS mos-docker_autostart: Error: Docker daemon not ready, aborting Container autostart
+mos-docker-network-failed	syslog	Dec 27 10:01:02 MOS MOS Docker: ERROR: docker network create failed with exit code 1: Error response from daemon
+mos-swapfile-missing	syslog	Dec 27 10:01:02 MOS MOS SWAP: ERROR: Swapfile not found, not creating swap
+mos-plugin-script-error	syslog	Dec 27 10:01:02 MOS MOS Plugins: Mover: ERROR: Running start script
+mos-plugin-script-error	syslog	Dec 27 10:01:02 MOS MOS Plugins: Mover: ERROR: start script timed out
+!	syslog	Dec 27 10:01:02 MOS MOS Plugins: Mover: Start script finished successful
+mos-image-check-failed	syslog	Dec 27 10:01:02 MOS mos-docker_update_check: ERROR: Error getting latest digest for container web
+mos-spindown-device-missing	syslog	Dec 27 10:01:02 MOS mos-spindown_watchdog: ERROR: Device /dev/sdb not found
+mos-api-pools-init	api	[2026-12-27 09:52:47] Error initializing Pools: unexpected end of JSON input
+mos-api-smart-init	api	[2026-12-27 09:52:47] Error initializing SMART service: EACCES
+mos-api-start-failed	api	[2026-12-27 09:52:47] Server startup failed: listen EADDRINUSE
+!	api	[2026-12-27 09:52:47] API listening on Unix socket /run/mos-api.sock
+mos-nginx-api-unreachable	syslog	2026/12/27 09:52:47 [error] 12#12: *1 connect() to unix:/run/mos-api.sock failed (111: Connection refused) while connecting to upstream
+mos-snapraid-fatal	snapraid	msg:fatal: Error reading the disk
+mos-snapraid-errors	snapraid	summary:error_unrecoverable:2
+!	snapraid	summary:error:0
+!	snapraid	summary:exit:ok
+mos-regulatory-db	syslog	Dec 27 09:52:43 MOS kernel: faux_driver regulatory: Direct firmware load for regulatory.db failed with error -2
+mos-samba-logfile	syslog	Dec 27 09:52:47 MOS nmbd[2245]:   reopen_one_log: Unable to open new log file '/var/log/samba/samba.log': No such file or directory
+mos-samba-netbios-name	syslog	Dec 27 09:52:47 MOS nmbd[2246]:   my_name_register_failed: Failed to register my name MOS<20> on subnet 192.0.2.7.
+mos-smartd-no-devices	syslog	Dec 27 09:52:47 MOS smartd[2104]: Unable to monitor any SMART enabled devices. Exiting.
+ntp-clock-unsynchronized	syslog	Dec 27 09:52:44 MOS ntpd[2156]: CLOCK: kernel reports TIME_ERROR: 0x41: Clock Unsynchronized
+!	syslog	Dec 27 09:52:43 MOS kernel: Mountpoint-cache hash table entries: 8192 (order: 4, 65536 bytes, linear)
+!	syslog	Dec 27 09:52:43 MOS kernel: ACPI: 1 ACPI AML tables successfully acquired and loaded
+!	syslog	Dec 27 09:52:47 MOS smbd[2292]:   startsmbfilepwent_internal: file /etc/samba/smbpasswd did not exist. File successfully created.
+fat-boot-not-clean	syslog	Dec 27 09:52:47 MOS kernel: FAT-fs (sda1): Volume was not properly unmounted. Some data may be corrupt. Please run fsck.
+ext4-error	syslog	Dec 27 09:52:47 MOS kernel: EXT4-fs error (device sdb1): ext4_lookup: deleted inode referenced
+btrfs-no-space-plenty-free	syslog	Dec 27 09:52:47 MOS kernel: BTRFS error (device sdb1): ENOSPC during balance
+var-log-full	syslog	Dec 27 09:52:47 MOS root: cannot write: No space left on /var/log
+login-failure	syslog	Dec 27 09:52:47 MOS sshd[55]: Failed password for root from 192.0.2.9 port 22 ssh2
+nginx-error	syslog	2026/12/27 09:52:47 [crit] 12#12: *1 SSL_do_handshake() failed
+containerd-deadline-burst	docker	time="2026-12-27T09:52:47Z" level=error msg="stream copy error" error="context deadline exceeded"
+docker-sqlite-locked	container	SqliteError: database is locked
+container-sqlite-malformed	container	Error: database disk image is malformed
+container-no-space	container	write /data/x: no space left on device
+!	container	kernel: nmd: disk3 read error, sector=99
+!	container	level=fatal msg="my own program"
+!	docker	Error: database disk image is malformed
