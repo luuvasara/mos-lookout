@@ -20,6 +20,8 @@ Lines that the logs already held at the first check after a restart are listed a
 
 From a terminal: `mos-lookout scan`, `status`, `rules`, `check-rules`, `clear`.
 
+How sure an entry is: "certain" was checked against the source of the program or script that writes the line. Entries taken over from the Unraid plugin were not, and say so under "From"; none of them is marked certain.
+
 ## Your own entries
 
 `/boot/optional/plugins/lookout/custom-rules.json`, at most 1 MiB and 200 entries:

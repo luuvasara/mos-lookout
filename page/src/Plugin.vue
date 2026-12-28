@@ -102,29 +102,56 @@
 
     <v-card v-else-if="settings" class="mb-4">
       <v-card-text>
-        <v-switch class="mb-3" v-model="settings.enabled" label="Watch the logs" color="primary" persistent-hint
-          hint="Default on: a check once a minute">
-          <template #append><Help text="Off removes the scheduled check. Nothing is read until it is on again." /></template>
-        </v-switch>
-        <v-select class="mb-3" v-model="settings.notify" :items="notifyItems" label="Notify" persistent-hint
-          hint="Default off. ex. Critical tells you of a disk error">
-          <template #append><Help text="A MOS notification for a new finding of this weight or worse. It holds the entry's text, not the log line. Harmless and muted entries are never notified, nor what the logs held before the first check." /></template>
-        </v-select>
-        <v-text-field class="mb-3" v-model.number="settings.notify_cooldown_hours" type="number" label="Notify the same error again after (hours)"
-          persistent-hint hint="Default 6. From 1 to 168">
-          <template #append><Help text="A repeating error is counted on the page but not notified again within this time." /></template>
-        </v-text-field>
-        <v-select class="mb-3" v-model="settings.containers" :items="containerItems" multiple chips label="Also check these containers' output"
-          persistent-hint hint="Default none. ex. a media server whose database you care about">
-          <template #append><Help text="Their output is read with docker logs, the last 2000 lines at most per check. Only the entries about containers are applied to it, as a container can print any line." /></template>
-        </v-select>
-        <p v-if="containerNote" class="text-caption text-medium-emphasis mb-3">{{ containerNote }}</p>
-        <v-select class="mb-3" v-model="settings.muted" :items="mutedItems" multiple chips label="Muted errors" persistent-hint
-          hint="Default none. Mute from a finding or from Known errors">
-          <template #append><Help text="Hidden from the findings and never notified. Remove one here to see it again." /></template>
-        </v-select>
-        <p class="text-caption text-medium-emphasis">Your own entries go in /boot/optional/plugins/lookout/custom-rules.json,
-          in the same form as the shipped ones; see the README. Nothing is sent off the server.</p>
+        <div class="row">
+          <label class="name" for="f-enabled">Watch the logs</label>
+          <div class="control m">
+            <v-switch id="f-enabled" v-model="settings.enabled" color="primary" hide-details density="compact"
+              aria-describedby="f-enabled-note" />
+            <p id="f-enabled-note" class="note">On, the default: the logs are checked once a minute. Off removes the scheduled
+              check, and nothing is read until it is on again.</p>
+          </div>
+        </div>
+        <div class="row">
+          <label class="name" for="f-notify">Notify</label>
+          <div class="control m">
+            <v-select id="f-notify" v-model="settings.notify" :items="notifyItems" variant="outlined" density="compact"
+              hide-details aria-describedby="f-notify-note" />
+            <p id="f-notify-note" class="note">Sends a MOS notification for a new finding of this weight or worse, ex. Critical
+              tells you of a disk error. Default off. It holds the entry's text, not the log line. Harmless and muted entries
+              are never notified, nor what the logs held before the first check.</p>
+          </div>
+        </div>
+        <div class="row">
+          <label class="name" for="f-cooldown">Notify the same error again after (hours)</label>
+          <div class="control xs">
+            <v-text-field id="f-cooldown" v-model.number="settings.notify_cooldown_hours" type="number" min="1" max="168"
+              variant="outlined" density="compact" hide-details aria-describedby="f-cooldown-note" />
+            <p id="f-cooldown-note" class="note">Default 6, from 1 to 168. A repeating error is counted on the page but not
+              notified again within this time, so one bad cable does not fill your notifications.</p>
+          </div>
+        </div>
+        <div class="row">
+          <label class="name" for="f-containers">Also check these containers' output</label>
+          <div class="control l">
+            <v-select id="f-containers" v-model="settings.containers" :items="containerItems" multiple chips variant="outlined"
+              density="compact" hide-details aria-describedby="f-containers-note" />
+            <p id="f-containers-note" class="note">Default none, ex. a media server whose database you care about. Their output
+              is read with docker logs, the last 2000 lines at most per check. Only the entries about containers are applied
+              to it, as a container can print any line. {{ containerNote }}</p>
+          </div>
+        </div>
+        <div class="row">
+          <label class="name" for="f-muted">Muted errors</label>
+          <div class="control l">
+            <v-select id="f-muted" v-model="settings.muted" :items="mutedItems" multiple chips variant="outlined"
+              density="compact" hide-details aria-describedby="f-muted-note" />
+            <p id="f-muted-note" class="note">Default none. A muted error is hidden from the findings and never notified, ex.
+              one you have looked into and accept. Mute from a finding or from Known errors; remove one here to see it again.</p>
+          </div>
+        </div>
+        <p class="text-caption text-medium-emphasis mt-3">Your own entries go in
+          /boot/optional/plugins/lookout/custom-rules.json, in the same form as the shipped ones; see the README. Nothing is
+          sent off the server.</p>
       </v-card-text>
       <v-card-actions class="flex-wrap">
         <v-btn color="primary" :disabled="busy" @click="save">Save</v-btn>
@@ -278,6 +305,33 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
+/* One setting a line: name left, field right, the explanation under the field. */
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 19rem) minmax(0, 1fr);
+  gap: 4px 24px;
+  max-width: 62rem;
+  padding: 10px 0;
+  border-bottom: 1px solid color-mix(in srgb, rgb(var(--v-theme-on-surface)) 14%, rgb(var(--v-theme-surface)));
+}
+.name { font-size: 0.875rem; font-weight: 500; line-height: 1.35; padding-top: 11px; overflow-wrap: anywhere; }
+.control { min-width: 0; }
+/* the field is as wide as its content needs; the note under it may be wider */
+.control.xs > .v-input { max-width: 9rem; }
+.control.m > .v-input { max-width: 26rem; }
+.control.l > .v-input { max-width: 36rem; }
+.note {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  margin-top: 4px;
+  max-width: 36rem;
+  overflow-wrap: anywhere;
+  color: color-mix(in srgb, rgb(var(--v-theme-on-surface)) 74%, rgb(var(--v-theme-surface)));
+}
+@media (max-width: 960px) {
+  .row { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .name { padding-top: 0; }
+}
 .line {
   white-space: pre-wrap;
   overflow-wrap: anywhere;

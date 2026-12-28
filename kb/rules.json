@@ -15,22 +15,22 @@
    "recommendation": "A few after an unclean shutdown can be expected. If checks keep finding errors after a clean restart, check the disks (SMART), cables and memory before the next correcting check.",
    "confidence": "certain",
    "source": "nonraid md_nonraid/6.18/unraid.c:988, md_unraid.c:1134",
-   "setting_path": "Storage, Pools"
+   "setting_path": "Pools"
   },
   {
    "id": "parity-corrected-q",
    "category": "array",
-   "name": "Parity 2 sync corrected errors",
+   "name": "Parity 2 (or both parities) corrected during a sync or check",
    "pattern": "kernel:.*n?md:.*recovery thread:.*Q corrected.*sector=",
    "log_sources": [
     "syslog"
    ],
    "severity": "warning",
-   "description": "A parity sync or check found parity 2 wrong at this sector and wrote it again.",
+   "description": "A parity sync or check found parity 2, or both parities, wrong at this sector and wrote them again.",
    "recommendation": "As for parity 1: if it repeats after a clean restart, check the disks (SMART), cables and memory.",
    "confidence": "certain",
    "source": "nonraid md_nonraid/6.18/unraid.c:988, md_unraid.c:1134",
-   "setting_path": "Storage, Pools"
+   "setting_path": "Pools"
   },
   {
    "id": "parity-recurring-errors",
@@ -45,7 +45,7 @@
    "recommendation": "Run a check that does not write corrections and see whether the same sectors come back. Then check SMART data, cables and memory.",
    "confidence": "certain",
    "source": "nonraid md_nonraid/6.18/unraid.c:988, md_unraid.c:1134",
-   "setting_path": "Storage, Pools"
+   "setting_path": "Pools"
   },
   {
    "id": "parity-errors-after-hw-swap",
@@ -60,7 +60,7 @@
    "recommendation": "If disks were changed or written outside the array since the last sync, this is expected and a correcting check or new sync fixes it. Otherwise check SMART data, cables and memory first.",
    "confidence": "certain",
    "source": "nonraid md_nonraid/6.18/unraid.c:988, md_unraid.c:1134",
-   "setting_path": "Storage, Pools"
+   "setting_path": "Pools"
   },
   {
    "id": "md-read-error",
@@ -75,7 +75,7 @@
    "recommendation": "Look at the lines around it and the disk’s SMART data, run an extended self-test and check its cables.",
    "confidence": "certain",
    "source": "nonraid md_nonraid/6.18/md_unraid.c:869",
-   "setting_path": "Storage, Pools"
+   "setting_path": "Pools"
   },
   {
    "id": "md-write-error",
@@ -86,11 +86,11 @@
     "syslog"
    ],
    "severity": "critical",
-   "description": "The array driver could not write to this array disk. A disk that fails a write is taken out of the array.",
-   "recommendation": "Check the pool page for a disabled disk, then SMART data, cable and backplane. Do not rebuild before the cause is known.",
+   "description": "The array driver could not write to this array disk. It then takes the disk out of the array, unless two disks are out already.",
+   "recommendation": "Check the Pools page and /proc/nmdstat for a disabled disk, then SMART data, cable and backplane. Do not rebuild before the cause is known.",
    "confidence": "certain",
    "source": "nonraid md_nonraid/6.18/md_unraid.c:880-895",
-   "setting_path": "Storage, Pools"
+   "setting_path": "Pools"
   },
   {
    "id": "nmd-multiple-disk-errors",
@@ -105,7 +105,7 @@
    "description": "More disks failed at one sector than parity can cover, so that stripe was not synced.",
    "recommendation": "Stop writing to the array and check every disk the lines around it name. Copy data you cannot replace before any repair.",
    "source": "nonraid md_nonraid/6.18/unraid.c:1472",
-   "setting_path": "Storage, Pools"
+   "setting_path": "Pools"
   },
   {
    "id": "nmd-superblock-unreadable",
@@ -118,9 +118,9 @@
    "severity": "critical",
    "confidence": "certain",
    "description": "The array driver could not use its superblock file, which holds the disk assignment.",
-   "recommendation": "Restore the file from a backup of /boot/config. Do not create a new array over disks with data unless you know the old disk order.",
+   "recommendation": "Restore /boot/config/system/nonraid.dat from a backup. Do not create a new array over disks with data unless you know the old disk order.",
    "source": "nonraid md_nonraid/6.18/md_unraid.c:340-350",
-   "setting_path": "Storage, Pools"
+   "setting_path": "Pools"
   },
   {
    "id": "nmd-superblock-write",
@@ -135,7 +135,7 @@
    "description": "The array driver could not write its superblock file, so a change of the array may be lost at the next restart.",
    "recommendation": "Check that the boot device is mounted, writable and not full, and look for errors of the boot device in the lines around it.",
    "source": "nonraid md_nonraid/6.18/md_unraid.c:389",
-   "setting_path": "Storage, Pools"
+   "setting_path": "Pools"
   },
   {
    "id": "nmd-import-lock",
@@ -150,7 +150,7 @@
    "description": "The driver could not claim the disk’s device. Error -13 is \"permission denied\", -16 \"busy\": something else holds it.",
    "recommendation": "See what uses the disk: a mounted file system, another pool, a virtual machine or a passthrough.",
    "source": "nonraid md_nonraid/6.18/md_unraid.c:454, 1037",
-   "setting_path": "Storage, Pools"
+   "setting_path": "Pools"
   },
   {
    "id": "nmd-import-missing",
@@ -165,7 +165,7 @@
    "description": "The array expects a disk in this slot and none was given to the driver. Slot 0 is parity 1.",
    "recommendation": "Check that the disk is detected (Disks page), its power and data cable. If other nmd lines show it could not be opened, solve that first.",
    "source": "nonraid md_nonraid/6.18/md_unraid.c:728",
-   "setting_path": "Storage, Pools"
+   "setting_path": "Pools"
   },
   {
    "id": "nmd-import-wrong",
@@ -180,7 +180,7 @@
    "description": "The disk given for this slot is not the one the array recorded.",
    "recommendation": "Compare the serial numbers on the pool page with your disks before starting the array. A rebuild would overwrite the new disk.",
    "source": "nonraid md_nonraid/6.18/md_unraid.c:740",
-   "setting_path": "Storage, Pools"
+   "setting_path": "Pools"
   },
   {
    "id": "nmd-start-refused",
@@ -195,7 +195,7 @@
    "description": "An active disk of the array was not handed to the driver, so the array did not start.",
    "recommendation": "Find out why that disk is missing: look for \"import\" lines above this one and check the disk on the Disks page.",
    "source": "nonraid md_nonraid/6.18/md_unraid.c:1317-1321",
-   "setting_path": "Storage, Pools"
+   "setting_path": "Pools"
   },
   {
    "id": "nmd-resync-cancelled",
@@ -207,11 +207,11 @@
    ],
    "severity": "info",
    "confidence": "certain",
-   "description": "A sync, check or rebuild was interrupted before it finished (status -4). Cancel and pause do this.",
-   "recommendation": "Nothing to do if you stopped it. A rebuild or sync that did not finish has to run again: until then the array is not fully protected.",
+   "description": "A sync, check or rebuild was interrupted before it finished (status -4). Cancel and pause do this, and so can a disk that fails a write during the run.",
+   "recommendation": "If you stopped it, nothing to do; if not, look for disk errors above. A rebuild or sync that did not finish has to run again: until then the array is not fully protected.",
    "source": "nonraid md_nonraid/6.18/md_unraid.c:1197, 1274",
    "harmless": false,
-   "setting_path": "Storage, Pools"
+   "setting_path": "Pools"
   },
   {
    "id": "nmd-resync-failed",
@@ -227,7 +227,7 @@
    "recommendation": "Read the nmd lines above it, check the disks they name and run the operation again.",
    "source": "nonraid md_nonraid/6.18/md_unraid.c:1238, 1274",
    "exclude_pattern": "exit status: -4\\b",
-   "setting_path": "Storage, Pools"
+   "setting_path": "Pools"
   },
   {
    "id": "nmd-error-log-stopped",
@@ -240,9 +240,9 @@
    "severity": "warning",
    "confidence": "certain",
    "description": "After 100 errors in one run the driver writes no more of them. The total is on the pool page.",
-   "recommendation": "Read the error count on the pool page; do not count the lines.",
+   "recommendation": "Do not count the lines. The total is the value sbSyncErrs in /proc/nmdstat.",
    "source": "nonraid md_nonraid/6.18/md_unraid.c:1121-1136",
-   "setting_path": "Storage, Pools"
+   "setting_path": "Pools"
   },
   {
    "id": "mos-nonraid-ambiguous",
@@ -257,7 +257,7 @@
    "description": "MOS did not mount the pool because it cannot tell which of two disks belongs in a slot.",
    "recommendation": "Remove or wipe the replaced old disk, as the line says, after checking the serial numbers.",
    "source": "mos-rootfs rootfs_files/usr/local/bin/mos-mount_disks:462",
-   "setting_path": "Storage, Pools"
+   "setting_path": "Pools"
   },
   {
    "id": "mos-nonraid-not-mounted",
@@ -272,7 +272,7 @@
    "description": "MOS skipped the pool because the array driver is not in a state it can start. The status is at the end of the line.",
    "recommendation": "Open the pool page and look at the nmd lines above this one.",
    "source": "mos-rootfs rootfs_files/usr/local/bin/mos-mount_disks:478",
-   "setting_path": "Storage, Pools"
+   "setting_path": "Pools"
   },
   {
    "id": "mos-encrypted-no-key",
@@ -287,7 +287,7 @@
    "description": "MOS found an encrypted disk and had no passphrase or keyfile for it, so it stays unmounted.",
    "recommendation": "Set the passphrase or keyfile for the pool and mount it again.",
    "source": "mos-rootfs rootfs_files/usr/local/bin/mos-mount_disks:89, 157, 177",
-   "setting_path": "Storage, Pools"
+   "setting_path": "Pools"
   },
   {
    "id": "mos-vpool-failed",
@@ -302,7 +302,7 @@
    "description": "mergerfs returned an error when MOS mounted this virtual pool. Folders on it are not there.",
    "recommendation": "Check that every path of the virtual pool is mounted, then mount it again. /var/log/mergerfs may say more.",
    "source": "mos-rootfs rootfs_files/usr/local/bin/mos-mount_vpools:15",
-   "setting_path": "Storage, Virtual Pools"
+   "setting_path": "Pools"
   },
   {
    "id": "mos-vpool-path-missing",
@@ -317,7 +317,7 @@
    "description": "One folder of the virtual pool did not exist when it was mounted, so MOS left the whole pool out.",
    "recommendation": "Mount the pool that holds the folder first, or remove the folder from the virtual pool.",
    "source": "mos-rootfs rootfs_files/usr/local/bin/mos-mount_vpools:21",
-   "setting_path": "Storage, Virtual Pools"
+   "setting_path": "Pools"
   },
   {
    "id": "mos-remote-mount-failed",
@@ -332,7 +332,7 @@
    "description": "MOS could not mount a share of another server. Whatever writes to that folder writes to the wrong place or fails.",
    "recommendation": "Check that the other server answers, then the user, password and share name. At boot the network may not be ready yet: mount it again.",
    "source": "mos-rootfs rootfs_files/usr/local/bin/mos-mount_remotes:75, 99",
-   "setting_path": "Storage, Remotes"
+   "setting_path": "Remote Mounting"
   },
   {
    "id": "mos-docker-not-ready",
@@ -346,8 +346,8 @@
    "confidence": "certain",
    "description": "Docker did not answer within 30 seconds of the start, so MOS started no container automatically.",
    "recommendation": "Look in /var/log/docker for the daemon’s own error. Once Docker runs, start the containers on the Docker page.",
-   "source": "mos-rootfs rootfs_files/usr/local/bin/mos-docker_autostart:6; seen in a MOS 0.6.4 lab boot with Docker off",
-   "setting_path": "Settings, Docker"
+   "source": "mos-rootfs rootfs_files/usr/local/bin/mos-docker_autostart:6",
+   "setting_path": "MOS Settings, Docker"
   },
   {
    "id": "mos-docker-network-failed",
@@ -362,7 +362,7 @@
    "description": "MOS asked Docker to create a network and Docker refused. The reason follows in the line.",
    "recommendation": "Read the reason at the end of the line, ex. an address range that overlaps another network.",
    "source": "mos-rootfs rootfs_files/usr/local/bin/mos-start:163",
-   "setting_path": "Settings, Docker"
+   "setting_path": "MOS Settings, Docker"
   },
   {
    "id": "mos-swapfile-missing",
@@ -377,7 +377,7 @@
    "description": "Swap is switched on but its file is not there, so the server runs without it.",
    "recommendation": "Check that the pool for the swap file is mounted, then switch swap off and on again.",
    "source": "mos-rootfs rootfs_files/usr/local/bin/mos-start:467",
-   "setting_path": "Settings, System"
+   "setting_path": "MOS Settings, System"
   },
   {
    "id": "mos-plugin-script-error",
@@ -407,7 +407,7 @@
    "description": "MOS could not ask the registry for the newest image of a container, so it does not know whether an update exists.",
    "recommendation": "Check the network and the image’s registry. A locally built image has no registry to ask.",
    "source": "mos-rootfs rootfs_files/usr/local/bin/mos-check_for_docker_updates:83, 166",
-   "setting_path": "Settings, Docker"
+   "setting_path": "MOS Settings, Docker"
   },
   {
    "id": "mos-spindown-device-missing",
@@ -517,7 +517,7 @@
    ],
    "severity": "info",
    "confidence": "certain",
-   "description": "The kernel has no table of wireless radio rules. Seen on every start of MOS; it matters only for Wi-Fi.",
+   "description": "The kernel has no table of wireless radio rules. Seen at MOS starts in a test machine; it matters only for Wi-Fi.",
    "recommendation": "Nothing to do on a server without Wi-Fi.",
    "source": "MOS 0.6.4 lab boot, /var/log/syslog",
    "harmless": true
@@ -532,7 +532,7 @@
    ],
    "severity": "info",
    "confidence": "likely",
-   "description": "Samba started before its log folder existed. Seen at the start of MOS.",
+   "description": "The folder for Samba’s log was not there when Samba tried to open the log. Seen at the start of MOS.",
    "recommendation": "Nothing to do if it appears only at the start.",
    "source": "MOS 0.6.4 lab boot, /var/log/syslog",
    "harmless": true
@@ -549,7 +549,7 @@
    "confidence": "possible",
    "description": "nmbd could not register the server’s name for old Windows-style browsing on this network. Shares opened by address or DNS name do not use it.",
    "recommendation": "If another device uses the same name, rename one. If you do not use network browsing by NetBIOS name, ignore it.",
-   "source": "MOS 0.6.4 lab boot, /var/log/syslog"
+   "source": "one line of a MOS 0.6.4 test start (test/testdata/mos-samples.txt); cause not checked"
   },
   {
    "id": "mos-smartd-no-devices",
@@ -577,8 +577,8 @@
    "description": "The disk counted checksum errors on the link between disk and controller. This points at the link more than at the disk’s surface.",
    "recommendation": "Replace or reseat the SATA/SAS cable, try another port, check the backplane. The counter never goes down: watch whether it still rises.",
    "confidence": "likely",
-   "source": "unraid-lookout rules.json: smart-udma-crc",
-   "setting_path": "Disks page, SMART"
+   "source": "unraid-lookout rules.json: smart-udma-crc; text not checked against the program that writes the line",
+   "setting_path": "Disks"
   },
   {
    "id": "smart-reallocated",
@@ -592,8 +592,8 @@
    "description": "The disk has moved bad sectors to spare ones.",
    "recommendation": "Watch the count in SMART. If it rises, copy what matters and plan a replacement.",
    "confidence": "likely",
-   "source": "unraid-lookout rules.json: smart-reallocated",
-   "setting_path": "Disks page, SMART"
+   "source": "unraid-lookout rules.json: smart-reallocated; text not checked against the program that writes the line",
+   "setting_path": "Disks"
   },
   {
    "id": "smart-pending-ssd-firmware",
@@ -607,8 +607,8 @@
    "description": "The disk has sectors it could not read and has not yet reallocated.",
    "recommendation": "Run an extended SMART test and watch the count. A rising count means the disk needs replacing; some SSDs report one briefly.",
    "confidence": "likely",
-   "source": "unraid-lookout rules.json: smart-pending-ssd-firmware",
-   "setting_path": "Disks page, SMART"
+   "source": "unraid-lookout rules.json: smart-pending-ssd-firmware; text not checked against the program that writes the line",
+   "setting_path": "Disks"
   },
   {
    "id": "sense-key-medium-error",
@@ -621,9 +621,9 @@
    "severity": "critical",
    "description": "The disk answered a command with \"medium error\": it could not read or write part of its surface or flash.",
    "recommendation": "Check SMART data and run an extended test. If several disks show it at once, suspect the shared cable or controller.",
-   "confidence": "certain",
-   "source": "unraid-lookout rules.json: sense-key-medium-error",
-   "setting_path": "Disks page, SMART"
+   "confidence": "likely",
+   "source": "unraid-lookout rules.json: sense-key-medium-error; text not checked against the program that writes the line",
+   "setting_path": "Disks"
   },
   {
    "id": "ata-link-slow",
@@ -636,9 +636,9 @@
    "severity": "warning",
    "description": "The SATA link had errors and was reset or slowed down, or a disk is on the port but the link to it is down.",
    "recommendation": "Check the cable, the port and any add-in SATA card. A disk on another port that works points away from the disk.",
-   "confidence": "certain",
-   "source": "unraid-lookout rules.json: ata-link-slow",
-   "setting_path": "Disks page, SMART"
+   "confidence": "likely",
+   "source": "unraid-lookout rules.json: ata-link-slow; text not checked against the program that writes the line",
+   "setting_path": "Disks"
   },
   {
    "id": "ata-model-mismatch",
@@ -651,9 +651,9 @@
    "severity": "warning",
    "description": "Something else answered on the disk’s port than before, and the kernel drops the disk.",
    "recommendation": "If you removed the disk, there is nothing to do. If not, check its data and power cable, backplane or enclosure; after it is back, run an extended SMART test.",
-   "confidence": "certain",
-   "source": "unraid-lookout rules.json: ata-model-mismatch",
-   "setting_path": "Disks page, SMART"
+   "confidence": "likely",
+   "source": "unraid-lookout rules.json: ata-model-mismatch; text not checked against the program that writes the line",
+   "setting_path": "Disks"
   },
   {
    "id": "ata-revalidation-failed",
@@ -666,9 +666,9 @@
    "severity": "warning",
    "description": "After a link reset the disk did not identify itself correctly, so the kernel takes it off the server.",
    "recommendation": "If you removed the disk, there is nothing to do. If not, check its data and power cable, backplane or enclosure; after it is back, run an extended SMART test.",
-   "confidence": "certain",
-   "source": "unraid-lookout rules.json: ata-revalidation-failed",
-   "setting_path": "Disks page, SMART"
+   "confidence": "likely",
+   "source": "unraid-lookout rules.json: ata-revalidation-failed; text not checked against the program that writes the line",
+   "setting_path": "Disks"
   },
   {
    "id": "ata-device-disabled",
@@ -682,9 +682,9 @@
    "severity": "warning",
    "description": "The kernel gave up on the disk and disabled it; reads and writes to it fail from now on.",
    "recommendation": "If you removed the disk, there is nothing to do. If not, check its data and power cable, backplane or enclosure; after it is back, run an extended SMART test.",
-   "confidence": "certain",
-   "source": "unraid-lookout rules.json: ata-device-disabled",
-   "setting_path": "Disks page, SMART"
+   "confidence": "likely",
+   "source": "unraid-lookout rules.json: ata-device-disabled; text not checked against the program that writes the line",
+   "setting_path": "Disks"
   },
   {
    "id": "ata-device-detached",
@@ -697,9 +697,9 @@
    "severity": "warning",
    "description": "The kernel removed the disk’s device.",
    "recommendation": "If you removed the disk, there is nothing to do. If not, check its data and power cable, backplane or enclosure; after it is back, run an extended SMART test.",
-   "confidence": "certain",
-   "source": "unraid-lookout rules.json: ata-device-detached",
-   "setting_path": "Disks page, SMART"
+   "confidence": "likely",
+   "source": "unraid-lookout rules.json: ata-device-detached; text not checked against the program that writes the line",
+   "setting_path": "Disks"
   },
   {
    "id": "shucked-drive-no-power",
@@ -712,9 +712,9 @@
    "severity": "warning",
    "description": "A disk did not answer on its SATA link.",
    "recommendation": "Check the SATA and power cable and try another port. A disk taken out of a USB case may need pin 3 of the power plug covered.",
-   "confidence": "certain",
-   "source": "unraid-lookout rules.json: shucked-drive-no-power",
-   "setting_path": "Disks page, SMART"
+   "confidence": "likely",
+   "source": "unraid-lookout rules.json: shucked-drive-no-power; text not checked against the program that writes the line",
+   "setting_path": "Disks"
   },
   {
    "id": "disk-spin-up-fail",
@@ -728,8 +728,8 @@
    "description": "A disk did not get ready or did not spin up.",
    "recommendation": "Check power supply and power cables, then the disk’s SMART data.",
    "confidence": "likely",
-   "source": "unraid-lookout rules.json: disk-spin-up-fail",
-   "setting_path": "Disks page, SMART"
+   "source": "unraid-lookout rules.json: disk-spin-up-fail; text not checked against the program that writes the line",
+   "setting_path": "Disks"
   },
   {
    "id": "io-error-generic",
@@ -742,9 +742,9 @@
    "severity": "critical",
    "description": "The kernel reports a failed read or write on this device.",
    "recommendation": "Check the device’s SMART data, cable and power; for USB disks also the enclosure.",
-   "confidence": "certain",
-   "source": "unraid-lookout rules.json: io-error-generic",
-   "setting_path": "Disks page, SMART"
+   "confidence": "likely",
+   "source": "unraid-lookout rules.json: io-error-generic; text not checked against the program that writes the line",
+   "setting_path": "Disks"
   },
   {
    "id": "ata-uncorrectable",
@@ -757,9 +757,9 @@
    "severity": "critical",
    "description": "The disk itself says it could not read a sector (UNC).",
    "recommendation": "Run an extended SMART test. If pending or reallocated sectors grow, copy what matters and replace the disk.",
-   "confidence": "certain",
-   "source": "unraid-lookout rules.json: ata-uncorrectable",
-   "setting_path": "Disks page, SMART"
+   "confidence": "likely",
+   "source": "unraid-lookout rules.json: ata-uncorrectable; text not checked against the program that writes the line",
+   "setting_path": "Disks"
   },
   {
    "id": "nvme-controller-down",
@@ -772,9 +772,9 @@
    "severity": "critical",
    "description": "An NVMe drive stopped answering. Anything on it can hang.",
    "recommendation": "Check its temperature and seating. If the line mentions power saving, try the boot parameter nvme_core.default_ps_max_latency_us=0.",
-   "confidence": "certain",
-   "source": "unraid-lookout rules.json: nvme-controller-down",
-   "setting_path": "Disks page, SMART"
+   "confidence": "likely",
+   "source": "unraid-lookout rules.json: nvme-controller-down; text not checked against the program that writes the line",
+   "setting_path": "Disks"
   },
   {
    "id": "usb-enclosure-disconnect",
@@ -788,8 +788,8 @@
    "description": "A disk was set offline because it did not become ready after error recovery.",
    "recommendation": "For a USB disk, check whether the enclosure sleeps by itself; otherwise check cable and power.",
    "confidence": "likely",
-   "source": "unraid-lookout rules.json: usb-enclosure-disconnect",
-   "setting_path": "Disks page, SMART"
+   "source": "unraid-lookout rules.json: usb-enclosure-disconnect; text not checked against the program that writes the line",
+   "setting_path": "Disks"
   },
   {
    "id": "btrfs-csum-failed",
@@ -802,9 +802,9 @@
    "severity": "critical",
    "description": "Btrfs read data whose checksum does not match. The line does not say whether memory, disk, cable or controller changed it.",
    "recommendation": "Run a scrub to find the files, check SMART data, and test memory if it repeats.",
-   "confidence": "certain",
-   "source": "unraid-lookout rules.json: btrfs-csum-failed",
-   "setting_path": "Storage, Pools"
+   "confidence": "likely",
+   "source": "unraid-lookout rules.json: btrfs-csum-failed; text not checked against the program that writes the line",
+   "setting_path": "Pools"
   },
   {
    "id": "btrfs-degraded",
@@ -817,9 +817,9 @@
    "severity": "critical",
    "description": "A Btrfs pool is mounted with a device missing. Its redundancy is reduced or gone.",
    "recommendation": "Find the missing device on the Disks page; replace it before anything else fails.",
-   "confidence": "certain",
-   "source": "unraid-lookout rules.json: btrfs-degraded",
-   "setting_path": "Storage, Pools"
+   "confidence": "likely",
+   "source": "unraid-lookout rules.json: btrfs-degraded; text not checked against the program that writes the line",
+   "setting_path": "Pools"
   },
   {
    "id": "btrfs-dev-missing",
@@ -832,9 +832,9 @@
    "severity": "critical",
    "description": "Btrfs cannot find a device of the pool.",
    "recommendation": "Check that the device is detected and connected.",
-   "confidence": "certain",
-   "source": "unraid-lookout rules.json: btrfs-dev-missing",
-   "setting_path": "Storage, Pools"
+   "confidence": "likely",
+   "source": "unraid-lookout rules.json: btrfs-dev-missing; text not checked against the program that writes the line",
+   "setting_path": "Pools"
   },
   {
    "id": "btrfs-transid-verify",
@@ -847,9 +847,9 @@
    "severity": "critical",
    "description": "Btrfs found metadata older than expected: a write was lost. This is damage of the file system named in the line.",
    "recommendation": "Copy data off before repairing. Look for device errors and power losses before this line.",
-   "confidence": "certain",
-   "source": "unraid-lookout rules.json: btrfs-transid-verify",
-   "setting_path": "Storage, Pools"
+   "confidence": "likely",
+   "source": "unraid-lookout rules.json: btrfs-transid-verify; text not checked against the program that writes the line",
+   "setting_path": "Pools"
   },
   {
    "id": "btrfs-no-space-plenty-free",
@@ -863,9 +863,9 @@
    "description": "Btrfs could not allocate space. This happens when metadata space is full even while data space is free.",
    "recommendation": "Run btrfs filesystem usage on the pool’s folder under /mnt, then btrfs balance start -dusage=50 on it.",
    "confidence": "likely",
-   "source": "unraid-lookout rules.json: btrfs-no-space-plenty-free",
+   "source": "unraid-lookout rules.json: btrfs-no-space-plenty-free; text not checked against the program that writes the line",
    "exclude_pattern": "/var/log|tmpfs|docker",
-   "setting_path": "Storage, Pools"
+   "setting_path": "Pools"
   },
   {
    "id": "btrfs-readonly",
@@ -878,9 +878,9 @@
    "severity": "critical",
    "description": "Btrfs switched the file system to read-only after an error. Writes to it fail now.",
    "recommendation": "Find the first Btrfs or device error before this line, fix that, then mount again. Check free space.",
-   "confidence": "certain",
-   "source": "unraid-lookout rules.json: btrfs-readonly",
-   "setting_path": "Storage, Pools"
+   "confidence": "likely",
+   "source": "unraid-lookout rules.json: btrfs-readonly; text not checked against the program that writes the line",
+   "setting_path": "Pools"
   },
   {
    "id": "btrfs-io-failure",
@@ -893,9 +893,9 @@
    "severity": "critical",
    "description": "Btrfs could not write to a device.",
    "recommendation": "Check the device named nearby, its cable and SMART data, then look at btrfs device stats for the pool.",
-   "confidence": "certain",
-   "source": "unraid-lookout rules.json: btrfs-io-failure",
-   "setting_path": "Storage, Pools"
+   "confidence": "likely",
+   "source": "unraid-lookout rules.json: btrfs-io-failure; text not checked against the program that writes the line",
+   "setting_path": "Pools"
   },
   {
    "id": "btrfs-dev-extents",
@@ -908,9 +908,9 @@
    "severity": "critical",
    "description": "Btrfs found its own allocation records inconsistent.",
    "recommendation": "Copy data off, then run btrfs check --readonly. Use --repair only after a backup.",
-   "confidence": "certain",
-   "source": "unraid-lookout rules.json: btrfs-dev-extents",
-   "setting_path": "Storage, Pools"
+   "confidence": "likely",
+   "source": "unraid-lookout rules.json: btrfs-dev-extents; text not checked against the program that writes the line",
+   "setting_path": "Pools"
   },
   {
    "id": "xfs-corruption",
@@ -923,9 +923,9 @@
    "severity": "critical",
    "description": "XFS found its metadata damaged. It often shuts the file system down.",
    "recommendation": "Test memory, check the device, then run xfs_repair with the file system unmounted (on a NonRAID pool: on the nmd device, so parity stays correct).",
-   "confidence": "certain",
-   "source": "unraid-lookout rules.json: xfs-corruption",
-   "setting_path": "Storage, Pools"
+   "confidence": "likely",
+   "source": "unraid-lookout rules.json: xfs-corruption; text not checked against the program that writes the line",
+   "setting_path": "Pools"
   },
   {
    "id": "btrfs-device-error-counts",
@@ -938,9 +938,9 @@
    "severity": "critical",
    "description": "Btrfs keeps error counters per device and at least one is above zero. They persist until reset.",
    "recommendation": "Run btrfs device stats on the pool; fix cable or disk; reset with -z and watch for new ones.",
-   "confidence": "certain",
-   "source": "unraid-lookout rules.json: btrfs-device-error-counts",
-   "setting_path": "Storage, Pools"
+   "confidence": "likely",
+   "source": "unraid-lookout rules.json: btrfs-device-error-counts; text not checked against the program that writes the line",
+   "setting_path": "Pools"
   },
   {
    "id": "zfs-checksum-error",
@@ -954,8 +954,8 @@
    "description": "ZFS reports a checksum error.",
    "recommendation": "Run zpool status -v and zpool scrub; check SMART data and memory.",
    "confidence": "likely",
-   "source": "unraid-lookout rules.json: zfs-checksum-error",
-   "setting_path": "Storage, Pools"
+   "source": "unraid-lookout rules.json: zfs-checksum-error; text not checked against the program that writes the line",
+   "setting_path": "Pools"
   },
   {
    "id": "zfs-pool-degraded",
@@ -969,8 +969,8 @@
    "description": "A ZFS pool or device is degraded, faulted or unavailable.",
    "recommendation": "Run zpool status and replace the failed device.",
    "confidence": "likely",
-   "source": "unraid-lookout rules.json: zfs-pool-degraded",
-   "setting_path": "Storage, Pools"
+   "source": "unraid-lookout rules.json: zfs-pool-degraded; text not checked against the program that writes the line",
+   "setting_path": "Pools"
   },
   {
    "id": "fat-boot-not-clean",
@@ -984,7 +984,7 @@
    "confidence": "likely",
    "description": "A FAT file system, ex. the MOS boot stick, was not unmounted cleanly or is damaged.",
    "recommendation": "Back up /boot, then check the stick on another computer with fsck.fat or chkdsk. Replace a stick with repeated errors.",
-   "source": "Linux FAT driver wording; not taken from MOS source"
+   "source": "Linux FAT driver wording; not taken from MOS source; text not checked against the program that writes the line"
   },
   {
    "id": "ext4-error",
@@ -998,7 +998,7 @@
    "confidence": "likely",
    "description": "The ext4 file system on the device named in the line found an error.",
    "recommendation": "Check the device’s SMART data and run e2fsck with it unmounted.",
-   "source": "Linux ext4 driver wording; not taken from MOS source"
+   "source": "Linux ext4 driver wording; not taken from MOS source; text not checked against the program that writes the line"
   },
   {
    "id": "smb-access-denied",
@@ -1012,8 +1012,8 @@
    "description": "Samba refused a request: a wrong password, no permission on the share, or an unsupported protocol.",
    "recommendation": "Check the user and its rights on the share, and the client’s saved password.",
    "confidence": "possible",
-   "source": "unraid-lookout rules.json: smb-access-denied",
-   "setting_path": "Shares, SMB"
+   "source": "unraid-lookout rules.json: smb-access-denied; text not checked against the program that writes the line",
+   "setting_path": "Shares"
   },
   {
    "id": "smb-max-connections",
@@ -1027,8 +1027,8 @@
    "description": "Samba hit a connection or open-file limit.",
    "recommendation": "Look for a client that keeps opening connections.",
    "confidence": "likely",
-   "source": "unraid-lookout rules.json: smb-max-connections",
-   "setting_path": "Shares, SMB"
+   "source": "unraid-lookout rules.json: smb-max-connections; text not checked against the program that writes the line",
+   "setting_path": "Shares"
   },
   {
    "id": "smb-no-path-service",
@@ -1041,9 +1041,9 @@
    "severity": "info",
    "description": "A share points at a folder that is not there, so Samba hides it.",
    "recommendation": "At boot, before pools are mounted, this passes. Later: check the share’s folder and its pool.",
-   "confidence": "certain",
-   "source": "unraid-lookout rules.json: smb-no-path-service",
-   "setting_path": "Shares, SMB"
+   "confidence": "likely",
+   "source": "unraid-lookout rules.json: smb-no-path-service; text not checked against the program that writes the line",
+   "setting_path": "Shares"
   },
   {
    "id": "docker-no-space",
@@ -1057,9 +1057,9 @@
    "severity": "critical",
    "description": "Docker could not write: the file system it stores on is full.",
    "recommendation": "Run docker system df; remove unused images with docker image prune; check the pool that holds Docker.",
-   "confidence": "certain",
-   "source": "unraid-lookout rules.json: docker-no-space",
-   "setting_path": "Settings, Docker"
+   "confidence": "likely",
+   "source": "unraid-lookout rules.json: docker-no-space; text not checked against the program that writes the line",
+   "setting_path": "MOS Settings, Docker"
   },
   {
    "id": "docker-layer-not-exist",
@@ -1074,8 +1074,8 @@
    "description": "Docker could not use an image layer: its store is incomplete or damaged.",
    "recommendation": "Pull the image again. If many images fail, check the pool that holds Docker for errors and free space.",
    "confidence": "likely",
-   "source": "unraid-lookout rules.json: docker-layer-not-exist",
-   "setting_path": "Settings, Docker"
+   "source": "unraid-lookout rules.json: docker-layer-not-exist; text not checked against the program that writes the line",
+   "setting_path": "MOS Settings, Docker"
   },
   {
    "id": "docker-sqlite-locked",
@@ -1089,9 +1089,9 @@
    "description": "A program could not lock its SQLite database. SQLite on a network share often does this.",
    "recommendation": "Keep the database on a local pool, not on SMB or NFS; check that only one container uses it.",
    "confidence": "likely",
-   "source": "unraid-lookout rules.json: docker-sqlite-locked",
+   "source": "unraid-lookout rules.json: docker-sqlite-locked; text not checked against the program that writes the line",
    "containers": true,
-   "setting_path": "Settings, Docker"
+   "setting_path": "MOS Settings, Docker"
   },
   {
    "id": "container-sqlite-malformed",
@@ -1102,12 +1102,12 @@
     "docker"
    ],
    "severity": "critical",
-   "confidence": "certain",
+   "confidence": "likely",
    "description": "SQLite reports that a database file is damaged.",
    "recommendation": "Stop the container, keep a copy of the file, restore a backup or repair with the application’s tool.",
-   "source": "SQLite result code SQLITE_CORRUPT message; container output",
+   "source": "SQLite result code SQLITE_CORRUPT message; container output; text not checked against the program that writes the line",
    "containers": true,
-   "setting_path": "Settings, Docker"
+   "setting_path": "Docker"
   },
   {
    "id": "container-no-space",
@@ -1121,9 +1121,9 @@
    "confidence": "likely",
    "description": "A program in a container could not write because a file system was full.",
    "recommendation": "Check free space of the folders mapped into the container and of the Docker pool.",
-   "source": "Linux error text ENOSPC; container output",
+   "source": "Linux error text ENOSPC; container output; text not checked against the program that writes the line",
    "containers": true,
-   "setting_path": "Settings, Docker"
+   "setting_path": "Docker"
   },
   {
    "id": "docker-oom-killed",
@@ -1137,9 +1137,9 @@
    "description": "The kernel killed a process because memory ran out: the whole server’s, or the limit of one container.",
    "recommendation": "Run free -h and docker stats to see what uses memory. CONSTRAINT_MEMCG in the line means a container hit its own limit; CONSTRAINT_NONE that the server ran out.",
    "exclude_pattern": "Fix Common Problems",
-   "confidence": "certain",
-   "source": "unraid-lookout rules.json: docker-oom-killed",
-   "setting_path": "Settings, Docker"
+   "confidence": "likely",
+   "source": "unraid-lookout rules.json: docker-oom-killed; text not checked against the program that writes the line",
+   "setting_path": "Docker"
   },
   {
    "id": "docker-daemon-error",
@@ -1154,9 +1154,9 @@
    "severity": "warning",
    "description": "The Docker daemon logged an error or ended with one.",
    "recommendation": "Read the message in the line and the lines before it in /var/log/docker.",
-   "confidence": "certain",
-   "source": "unraid-lookout rules.json: docker-daemon-error",
-   "setting_path": "Settings, Docker"
+   "confidence": "likely",
+   "source": "unraid-lookout rules.json: docker-daemon-error; text not checked against the program that writes the line",
+   "setting_path": "MOS Settings, Docker"
   },
   {
    "id": "containerd-deadline-burst",
@@ -1171,13 +1171,13 @@
    "confidence": "likely",
    "description": "Docker’s runtime timed out on its own calls 10 or more times within 10 minutes. The server could not keep up.",
    "recommendation": "Check free memory (free -h, /proc/pressure/memory) and disk wait (top) at that time.",
-   "source": "unraid-lookout rules.json: webgui-stalled (containerd half)",
+   "source": "unraid-lookout rules.json: webgui-stalled (containerd half); text not checked against the program that writes the line",
    "rate": {
     "count": 10,
     "seconds": 600,
     "gap": 1800
    },
-   "setting_path": "Settings, Docker"
+   "setting_path": "MOS Settings, Docker"
   },
   {
    "id": "macvlan-conflict",
@@ -1192,8 +1192,8 @@
    "description": "A macvlan or bridge network could not be set up, often because an address or name is already in use.",
    "recommendation": "Check container addresses against the router’s DHCP range and existing Docker networks.",
    "confidence": "possible",
-   "source": "unraid-lookout rules.json: macvlan-conflict",
-   "setting_path": "Settings, Docker"
+   "source": "unraid-lookout rules.json: macvlan-conflict; text not checked against the program that writes the line",
+   "setting_path": "MOS Settings, Docker"
   },
   {
    "id": "macvlan-call-trace",
@@ -1207,8 +1207,8 @@
    "description": "A kernel warning that names a macvlan or bridge interface.",
    "recommendation": "If containers use macvlan on a bridge and the server becomes unstable, try an ipvlan network.",
    "confidence": "possible",
-   "source": "unraid-lookout rules.json: macvlan-call-trace",
-   "setting_path": "Settings, Docker"
+   "source": "unraid-lookout rules.json: macvlan-call-trace; text not checked against the program that writes the line",
+   "setting_path": "MOS Settings, Docker"
   },
   {
    "id": "realtek-tcp-failure",
@@ -1223,8 +1223,8 @@
    "recommendation": "Check cable and switch. If it repeats, try the boot parameter pcie_aspm=off or a driver package for your chip.",
    "exclude_pattern": "(?:PCIe Bus Error|error status/mask|\\[\\s*\\d+\\] Timeout)",
    "confidence": "possible",
-   "source": "unraid-lookout rules.json: realtek-tcp-failure",
-   "setting_path": "Settings, Network"
+   "source": "unraid-lookout rules.json: realtek-tcp-failure; text not checked against the program that writes the line",
+   "setting_path": "MOS Settings, Network Interfaces"
   },
   {
    "id": "realtek-system-freeze",
@@ -1239,8 +1239,8 @@
    "recommendation": "As above: cable, switch, pcie_aspm=off, another driver.",
    "exclude_pattern": "(?:PCIe Bus Error|error status/mask|\\[\\s*\\d+\\] Timeout)",
    "confidence": "possible",
-   "source": "unraid-lookout rules.json: realtek-system-freeze",
-   "setting_path": "Settings, Network"
+   "source": "unraid-lookout rules.json: realtek-system-freeze; text not checked against the program that writes the line",
+   "setting_path": "MOS Settings, Network Interfaces"
   },
   {
    "id": "nic-tx-timeout",
@@ -1254,9 +1254,9 @@
    "severity": "warning",
    "description": "A network card stopped sending for some seconds and its driver reset it.",
    "recommendation": "Note the time and what ran then; try pcie_aspm=off; check the driver for the card.",
-   "confidence": "certain",
-   "source": "unraid-lookout rules.json: nic-tx-timeout",
-   "setting_path": "Settings, Network"
+   "confidence": "likely",
+   "source": "unraid-lookout rules.json: nic-tx-timeout; text not checked against the program that writes the line",
+   "setting_path": "MOS Settings, Network Interfaces"
   },
   {
    "id": "nfs-stale-handle",
@@ -1270,8 +1270,8 @@
    "description": "An NFS client used a file handle that is no longer valid, ex. because the file or export was moved or remounted.",
    "recommendation": "Remount on the client. On a mergerfs pool, moving files between disks can cause this.",
    "confidence": "likely",
-   "source": "unraid-lookout rules.json: nfs-stale-handle",
-   "setting_path": "Shares, NFS"
+   "source": "unraid-lookout rules.json: nfs-stale-handle; text not checked against the program that writes the line",
+   "setting_path": "Shares"
   },
   {
    "id": "bond-link-down",
@@ -1284,9 +1284,9 @@
    "severity": "warning",
    "description": "A member of a network bond lost its link.",
    "recommendation": "Check cable and switch port; for 802.3ad the switch needs a matching group.",
-   "confidence": "certain",
-   "source": "unraid-lookout rules.json: bond-link-down",
-   "setting_path": "Settings, Network"
+   "confidence": "likely",
+   "source": "unraid-lookout rules.json: bond-link-down; text not checked against the program that writes the line",
+   "setting_path": "MOS Settings, Network Interfaces"
   },
   {
    "id": "nic-link-down",
@@ -1299,9 +1299,9 @@
    "severity": "warning",
    "description": "A network interface lost its link.",
    "recommendation": "Expected when a cable is pulled or the switch restarts. Otherwise check cable and port.",
-   "confidence": "certain",
-   "source": "unraid-lookout rules.json: nic-link-down",
-   "setting_path": "Settings, Network"
+   "confidence": "likely",
+   "source": "unraid-lookout rules.json: nic-link-down; text not checked against the program that writes the line",
+   "setting_path": "MOS Settings, Network Interfaces"
   },
   {
    "id": "stp-topology-change",
@@ -1314,9 +1314,9 @@
    "severity": "info",
    "description": "A network bridge saw the topology change.",
    "recommendation": "Common when containers or virtual machines start. If constant without that, look for a loop.",
-   "confidence": "certain",
-   "source": "unraid-lookout rules.json: stp-topology-change",
-   "setting_path": "Settings, Network"
+   "confidence": "likely",
+   "source": "unraid-lookout rules.json: stp-topology-change; text not checked against the program that writes the line",
+   "setting_path": "MOS Settings, Network Interfaces"
   },
   {
    "id": "wireguard-handshake-fail",
@@ -1330,8 +1330,8 @@
    "description": "A WireGuard tunnel could not complete its handshake.",
    "recommendation": "Check the peer’s address and port, the firewall and the keys.",
    "confidence": "likely",
-   "source": "unraid-lookout rules.json: wireguard-handshake-fail",
-   "setting_path": "Settings, Network"
+   "source": "unraid-lookout rules.json: wireguard-handshake-fail; text not checked against the program that writes the line",
+   "setting_path": "MOS Settings, Network Interfaces"
   },
   {
    "id": "rpc-statd-nfs-failure",
@@ -1345,8 +1345,8 @@
    "description": "The NFS lock service could not read its state file.",
    "recommendation": "Usually passes. If clients cannot lock files, restart NFS.",
    "confidence": "possible",
-   "source": "unraid-lookout rules.json: rpc-statd-nfs-failure",
-   "setting_path": "Shares, NFS"
+   "source": "unraid-lookout rules.json: rpc-statd-nfs-failure; text not checked against the program that writes the line",
+   "setting_path": "Shares"
   },
   {
    "id": "ntp-not-synced",
@@ -1360,8 +1360,8 @@
    "description": "The time service could not reach or follow a time server.",
    "recommendation": "Check the NTP server name, DNS and outgoing UDP port 123.",
    "confidence": "likely",
-   "source": "unraid-lookout rules.json: ntp-not-synced",
-   "setting_path": "Settings, System"
+   "source": "unraid-lookout rules.json: ntp-not-synced; text not checked against the program that writes the line",
+   "setting_path": "MOS Settings, System"
   },
   {
    "id": "ntp-clock-unsynchronized",
@@ -1374,9 +1374,9 @@
    "severity": "info",
    "description": "The clock is not synchronised yet. Normal for a few minutes after a start.",
    "recommendation": "If it stays, check the time server settings and network.",
-   "confidence": "certain",
-   "source": "unraid-lookout rules.json: ntp-clock-unsynchronized",
-   "setting_path": "Settings, System"
+   "confidence": "likely",
+   "source": "unraid-lookout rules.json: ntp-clock-unsynchronized; text not checked against the program that writes the line",
+   "setting_path": "MOS Settings, System"
   },
   {
    "id": "mce-hardware-error",
@@ -1390,8 +1390,8 @@
    "description": "The processor reported a hardware error it could not correct.",
    "recommendation": "Test memory, check cooling and power. Repeats on one CPU or bank point at that part.",
    "exclude_pattern": "AMD Processor family",
-   "confidence": "certain",
-   "source": "unraid-lookout rules.json: mce-hardware-error"
+   "confidence": "likely",
+   "source": "unraid-lookout rules.json: mce-hardware-error; text not checked against the program that writes the line"
   },
   {
    "id": "mce-corrected",
@@ -1405,8 +1405,8 @@
    "severity": "info",
    "description": "The processor reported an error that was corrected. Nothing was lost.",
    "recommendation": "Nothing to do for a single one. Frequent ones: test memory and cooling.",
-   "confidence": "certain",
-   "source": "unraid-lookout rules.json: mce-corrected"
+   "confidence": "likely",
+   "source": "unraid-lookout rules.json: mce-corrected; text not checked against the program that writes the line"
   },
   {
    "id": "mce-logged",
@@ -1420,8 +1420,8 @@
    "severity": "warning",
    "description": "The kernel logged a machine check; this line does not say whether it was corrected.",
    "recommendation": "Look at the lines around it for details.",
-   "confidence": "certain",
-   "source": "unraid-lookout rules.json: mce-logged"
+   "confidence": "likely",
+   "source": "unraid-lookout rules.json: mce-logged; text not checked against the program that writes the line"
   },
   {
    "id": "mcelog-amd-false-alarm",
@@ -1434,8 +1434,8 @@
    "severity": "info",
    "description": "mcelog does not support this AMD processor. It says so once.",
    "recommendation": "Nothing to do.",
-   "confidence": "certain",
-   "source": "unraid-lookout rules.json: mcelog-amd-false-alarm",
+   "confidence": "likely",
+   "source": "unraid-lookout rules.json: mcelog-amd-false-alarm; text not checked against the program that writes the line",
    "harmless": true
   },
   {
@@ -1450,8 +1450,8 @@
    "description": "ECC memory corrected an error.",
    "recommendation": "Watch the rate; a DIMM with a rising count should be replaced.",
    "exclude_pattern": "(?:\\bUE\\b|uncorrect|\\bfatal\\b)",
-   "confidence": "certain",
-   "source": "unraid-lookout rules.json: edac-memory-error"
+   "confidence": "likely",
+   "source": "unraid-lookout rules.json: edac-memory-error; text not checked against the program that writes the line"
   },
   {
    "id": "edac-uncorrected",
@@ -1464,8 +1464,8 @@
    "severity": "critical",
    "description": "ECC memory found an error it could not correct.",
    "recommendation": "Identify the DIMM (lines around it) and replace it.",
-   "confidence": "certain",
-   "source": "unraid-lookout rules.json: edac-uncorrected"
+   "confidence": "likely",
+   "source": "unraid-lookout rules.json: edac-uncorrected; text not checked against the program that writes the line"
   },
   {
    "id": "pcie-aer-correctable",
@@ -1478,8 +1478,8 @@
    "severity": "info",
    "description": "A PCIe link error that the hardware corrected. No data was lost.",
    "recommendation": "Nothing to do for occasional ones. Floods: reseat the card or try another slot.",
-   "confidence": "certain",
-   "source": "unraid-lookout rules.json: pcie-aer-correctable",
+   "confidence": "likely",
+   "source": "unraid-lookout rules.json: pcie-aer-correctable; text not checked against the program that writes the line",
    "harmless": true
   },
   {
@@ -1493,8 +1493,8 @@
    "severity": "critical",
    "description": "A PCIe error the hardware could not correct.",
    "recommendation": "Identify the device by the address in the line; reseat it, try another slot, check power.",
-   "confidence": "certain",
-   "source": "unraid-lookout rules.json: pcie-aer-uncorrectable"
+   "confidence": "likely",
+   "source": "unraid-lookout rules.json: pcie-aer-uncorrectable; text not checked against the program that writes the line"
   },
   {
    "id": "task-hung",
@@ -1507,8 +1507,8 @@
    "severity": "warning",
    "description": "A process waited more than the stated time, usually for disk or network I/O. It is a symptom, not a cause.",
    "recommendation": "Look for device errors just before. Note what ran: parity check, copy, unreachable NFS server.",
-   "confidence": "certain",
-   "source": "unraid-lookout rules.json: task-hung"
+   "confidence": "likely",
+   "source": "unraid-lookout rules.json: task-hung; text not checked against the program that writes the line"
   },
   {
    "id": "acpi-bios-error",
@@ -1522,7 +1522,7 @@
    "description": "The firmware’s ACPI tables have an error the kernel complains about.",
    "recommendation": "Usually harmless. A firmware update may remove it.",
    "confidence": "likely",
-   "source": "unraid-lookout rules.json: acpi-bios-error",
+   "source": "unraid-lookout rules.json: acpi-bios-error; text not checked against the program that writes the line",
    "harmless": true
   },
   {
@@ -1537,8 +1537,8 @@
    "description": "A part reports a temperature above its limit.",
    "recommendation": "Check fans, airflow and dust.",
    "confidence": "likely",
-   "source": "unraid-lookout rules.json: temperature-high",
-   "setting_path": "Dashboard, Sensors"
+   "source": "unraid-lookout rules.json: temperature-high; text not checked against the program that writes the line",
+   "setting_path": "Dashboard"
   },
   {
    "id": "usb-disconnect",
@@ -1551,8 +1551,8 @@
    "severity": "info",
    "description": "A USB device was disconnected.",
    "recommendation": "If you did not unplug it: cable, port, power. It matters most for the boot stick and USB disks.",
-   "confidence": "certain",
-   "source": "unraid-lookout rules.json: usb-disconnect"
+   "confidence": "likely",
+   "source": "unraid-lookout rules.json: usb-disconnect; text not checked against the program that writes the line"
   },
   {
    "id": "usb-enumerate-fail",
@@ -1565,8 +1565,8 @@
    "severity": "warning",
    "description": "A USB device did not answer when the system set it up.",
    "recommendation": "Try another port or cable.",
-   "confidence": "certain",
-   "source": "unraid-lookout rules.json: usb-enumerate-fail"
+   "confidence": "likely",
+   "source": "unraid-lookout rules.json: usb-enumerate-fail; text not checked against the program that writes the line"
   },
   {
    "id": "s3-sleep-hba-issue",
@@ -1580,7 +1580,7 @@
    "description": "A device reported an error when the server suspended or woke.",
    "recommendation": "Check the device named in the line; test without suspend.",
    "confidence": "possible",
-   "source": "unraid-lookout rules.json: s3-sleep-hba-issue"
+   "source": "unraid-lookout rules.json: s3-sleep-hba-issue; text not checked against the program that writes the line"
   },
   {
    "id": "split-lock-detection",
@@ -1593,8 +1593,8 @@
    "severity": "info",
    "description": "A program did a slow kind of memory access that this processor reports. Not a hardware fault.",
    "recommendation": "Nothing to do. The boot parameter split_lock_detect=off silences it.",
-   "confidence": "certain",
-   "source": "unraid-lookout rules.json: split-lock-detection",
+   "confidence": "likely",
+   "source": "unraid-lookout rules.json: split-lock-detection; text not checked against the program that writes the line",
    "harmless": true
   },
   {
@@ -1608,8 +1608,8 @@
    "severity": "info",
    "description": "mcelog could not read the memory slot table from the board. It still watches for errors.",
    "recommendation": "Nothing to do.",
-   "confidence": "certain",
-   "source": "unraid-lookout rules.json: mcelog-dimm-prefill",
+   "confidence": "likely",
+   "source": "unraid-lookout rules.json: mcelog-dimm-prefill; text not checked against the program that writes the line",
    "harmless": true
   },
   {
@@ -1624,7 +1624,7 @@
    "description": "A program could not start a new process: memory or the number of processes ran out.",
    "recommendation": "Check free memory and the number of processes (ps -e | wc -l).",
    "confidence": "likely",
-   "source": "unraid-lookout rules.json: oom-fork-inotify"
+   "source": "unraid-lookout rules.json: oom-fork-inotify; text not checked against the program that writes the line"
   },
   {
    "id": "var-log-full",
@@ -1638,7 +1638,7 @@
    "description": "A folder held in memory, ex. /var/log, is full.",
    "recommendation": "Find what grows with du -sh /var/log/*; a noisy container or service is the usual writer.",
    "confidence": "likely",
-   "source": "unraid-lookout rules.json: var-log-full"
+   "source": "unraid-lookout rules.json: var-log-full; text not checked against the program that writes the line"
   },
   {
    "id": "call-trace",
@@ -1651,8 +1651,8 @@
    "severity": "warning",
    "description": "The kernel printed a call trace after a warning or fault.",
    "recommendation": "Read the lines before it: they name the problem.",
-   "confidence": "certain",
-   "source": "unraid-lookout rules.json: call-trace"
+   "confidence": "likely",
+   "source": "unraid-lookout rules.json: call-trace; text not checked against the program that writes the line"
   },
   {
    "id": "segfault",
@@ -1665,8 +1665,8 @@
    "severity": "warning",
    "description": "A program crashed on a bad memory access.",
    "recommendation": "A single one is a program bug. Many different programs crashing: test memory.",
-   "confidence": "certain",
-   "source": "unraid-lookout rules.json: segfault"
+   "confidence": "likely",
+   "source": "unraid-lookout rules.json: segfault; text not checked against the program that writes the line"
   },
   {
    "id": "kernel-panic",
@@ -1679,8 +1679,8 @@
    "severity": "critical",
    "description": "The kernel stopped with a panic.",
    "recommendation": "Note the lines before it; check memory, temperature and power.",
-   "confidence": "certain",
-   "source": "unraid-lookout rules.json: kernel-panic"
+   "confidence": "likely",
+   "source": "unraid-lookout rules.json: kernel-panic; text not checked against the program that writes the line"
   },
   {
    "id": "unclean-shutdown",
@@ -1693,8 +1693,8 @@
    "severity": "warning",
    "description": "A file system replayed its journal at mount: it was not closed cleanly last time.",
    "recommendation": "Find out why (power loss, crash, forced off). A UPS prevents power-loss cases.",
-   "confidence": "certain",
-   "source": "unraid-lookout rules.json: unclean-shutdown"
+   "confidence": "likely",
+   "source": "unraid-lookout rules.json: unclean-shutdown; text not checked against the program that writes the line"
   },
   {
    "id": "libvirt-no-space",
@@ -1708,9 +1708,9 @@
    "severity": "critical",
    "description": "A virtual machine operation failed for lack of space.",
    "recommendation": "Check free space where the VM disks and libvirt files are.",
-   "confidence": "certain",
-   "source": "unraid-lookout rules.json: libvirt-no-space",
-   "setting_path": "Settings, VM"
+   "confidence": "likely",
+   "source": "unraid-lookout rules.json: libvirt-no-space; text not checked against the program that writes the line",
+   "setting_path": "MOS Settings, VM"
   },
   {
    "id": "libvirt-failed-start",
@@ -1723,10 +1723,10 @@
    ],
    "severity": "warning",
    "description": "libvirt reports an error.",
-   "recommendation": "Read the message in /var/log/libvirt/libvirtd.log.",
+   "recommendation": "Read the message in the line and the libvirt logs under /var/log/libvirt.",
    "confidence": "likely",
-   "source": "unraid-lookout rules.json: libvirt-failed-start",
-   "setting_path": "Settings, VM"
+   "source": "unraid-lookout rules.json: libvirt-failed-start; text not checked against the program that writes the line",
+   "setting_path": "MOS Settings, VM"
   },
   {
    "id": "vm-disk-missing",
@@ -1739,9 +1739,9 @@
    "severity": "warning",
    "description": "A virtual machine points at a disk or ISO file that does not exist.",
    "recommendation": "Correct the path in the VM, and check that its pool is mounted.",
-   "confidence": "certain",
-   "source": "unraid-lookout rules.json: vm-disk-missing",
-   "setting_path": "Settings, VM"
+   "confidence": "likely",
+   "source": "unraid-lookout rules.json: vm-disk-missing; text not checked against the program that writes the line",
+   "setting_path": "VM"
   },
   {
    "id": "vfio-passthrough-fail",
@@ -1756,8 +1756,8 @@
    "description": "A device could not be passed through to a virtual machine.",
    "recommendation": "Check that IOMMU is on in the firmware and that the whole IOMMU group is passed.",
    "confidence": "likely",
-   "source": "unraid-lookout rules.json: vfio-passthrough-fail",
-   "setting_path": "Settings, VM"
+   "source": "unraid-lookout rules.json: vfio-passthrough-fail; text not checked against the program that writes the line",
+   "setting_path": "MOS Settings, VM"
   },
   {
    "id": "login-failure",
@@ -1770,9 +1770,9 @@
    "severity": "warning",
    "description": "A login attempt failed.",
    "recommendation": "Check the source address. Do not expose SSH or the web interface to the internet.",
-   "confidence": "certain",
-   "source": "unraid-lookout rules.json: login-failure",
-   "setting_path": "Settings, System"
+   "confidence": "likely",
+   "source": "unraid-lookout rules.json: login-failure; text not checked against the program that writes the line",
+   "setting_path": "MOS Settings, Users"
   },
   {
    "id": "ups-on-battery",
@@ -1785,9 +1785,9 @@
    "severity": "warning",
    "description": "The UPS says mains power is gone and it runs on battery.",
    "recommendation": "Check that shutdown happens before the battery is empty.",
-   "confidence": "certain",
-   "source": "unraid-lookout rules.json: ups-on-battery",
-   "setting_path": "Settings, UPS"
+   "confidence": "likely",
+   "source": "unraid-lookout rules.json: ups-on-battery; text not checked against the program that writes the line",
+   "setting_path": "MOS Settings, NUT"
   },
   {
    "id": "ups-low-battery",
@@ -1800,9 +1800,9 @@
    "severity": "critical",
    "description": "The UPS battery is nearly empty.",
    "recommendation": "Check that the server shut down in time; replace an old battery.",
-   "confidence": "certain",
-   "source": "unraid-lookout rules.json: ups-low-battery",
-   "setting_path": "Settings, UPS"
+   "confidence": "likely",
+   "source": "unraid-lookout rules.json: ups-low-battery; text not checked against the program that writes the line",
+   "setting_path": "MOS Settings, NUT"
   },
   {
    "id": "nginx-error",
@@ -1816,8 +1816,8 @@
    "description": "The web server logged an error.",
    "recommendation": "If the web interface works, a single one needs no action.",
    "exclude_pattern": "open socket|: aborting$|mos-api\\.sock",
-   "confidence": "certain",
-   "source": "unraid-lookout rules.json: nginx-error"
+   "confidence": "likely",
+   "source": "unraid-lookout rules.json: nginx-error; text not checked against the program that writes the line"
   }
  ]
 }
