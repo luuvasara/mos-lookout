@@ -27,6 +27,8 @@ type Position struct {
 	Head   string   `json:"head,omitempty"` // its first bytes: tells a log that was emptied and grew again
 	Skip   bool     `json:"skip,omitempty"` // inside a line that was too long
 	Recent []string `json:"recent,omitempty"`
+	// What starts before Old was there at the first look; -1: not opened yet.
+	Old int64 `json:"old,omitempty"`
 }
 
 // openLog opens a regular file and nothing else: no link, pipe or device.
@@ -80,7 +82,11 @@ func follow(path string, p *Position, line func(string)) (r Read, err error) {
 	}
 	switch {
 	case p.Ino == 0:
-		*p = Position{Recent: p.Recent}
+		old := p.Old
+		if old < 0 {
+			old = st.Size()
+		}
+		*p = Position{Recent: p.Recent, Old: old}
 		if over := st.Size() - firstMax; over > 0 {
 			p.Offset, p.Skip, r.Skipped = over, true, over
 		}

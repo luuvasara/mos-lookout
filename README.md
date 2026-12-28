@@ -16,7 +16,7 @@ The plugin checks the logs once a minute and reads only new lines. The page has 
 - **Known errors**: every entry, with search.
 - **Settings**: notifications (default off), containers whose output is checked too (default none), muted entries, watching on or off.
 
-Lines that the logs already held at the first check after a restart are listed and not notified.
+Lines that the logs already held at the first check after a restart are listed and not notified. The same goes for what a container had printed before you chose it. A notification that MOS does not take is tried again at the next check. If the settings file is damaged, the logs are checked with the defaults, notifications off, and the page says so.
 
 From a terminal: `mos-lookout scan`, `status`, `rules`, `check-rules`, `clear`.
 

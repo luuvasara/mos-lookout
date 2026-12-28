@@ -43,7 +43,7 @@ func writeCron(on bool) error {
 	i := slices.IndexFunc(list, func(e map[string]any) bool { return e["id"] == jobID })
 	pending := filepath.Join(runDir, "cron-pending")
 	switch {
-	case on && i >= 0 && list[i]["command"] == entry["command"] && list[i]["schedule"] == entry["schedule"]:
+	case on && i >= 0 && list[i]["command"] == entry["command"] && list[i]["schedule"] == entry["schedule"] && list[i]["enabled"] == true:
 		if _, err := os.Stat(pending); err != nil {
 			return apply(pending, false)
 		}
@@ -59,6 +59,10 @@ func writeCron(on bool) error {
 		if list == nil {
 			list = []map[string]any{}
 		}
+		// Noted first: a stop between the two leaves a note, not a change nobody applies.
+		if err := note(pending); err != nil {
+			return err
+		}
 		if err := replace(cronFile, list); err != nil {
 			return err
 		}
@@ -73,16 +77,21 @@ func apply(pending string, always bool) error {
 	if _, err := os.Stat(applied); err == nil && !always {
 		return nil
 	}
-	if err := os.MkdirAll(runDir, 0o700); err != nil {
-		return err
-	}
-	if err := os.WriteFile(pending, nil, 0o600); err != nil {
+	if err := note(pending); err != nil {
 		return err
 	}
 	if out, err := exec.Command(cronUpdate).CombinedOutput(); err != nil {
 		return fmt.Errorf("%s failed, so the schedule may not be active: %w %s", cronUpdate, err, out)
 	}
 	return errors.Join(os.Remove(pending), os.WriteFile(applied, nil, 0o600))
+}
+
+// note records that MOS has to be told of the list.
+func note(pending string) error {
+	if err := os.MkdirAll(runDir, 0o700); err != nil {
+		return err
+	}
+	return os.WriteFile(pending, nil, 0o600)
 }
 
 func replace(path string, v any) error {

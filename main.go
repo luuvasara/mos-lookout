@@ -74,10 +74,8 @@ func withState(change func(*lookout.State) error) error {
 }
 
 func scan(ctx context.Context, out io.Writer, report bool) error {
-	set, err := settings()
-	if err != nil {
-		return err
-	}
+	// Damaged settings: the defaults apply, as the page says, and the cron log is told.
+	set, settingsErr := settings()
 	if !set.Enabled {
 		if report {
 			return show(out, map[string]string{"skipped": "Watching is switched off. Switch it on and save."})
@@ -91,12 +89,15 @@ func scan(ctx context.Context, out io.Writer, report bool) error {
 		}
 	}
 	list, _ := rules()
-	err = withState(func(s *lookout.State) error {
+	err := withState(func(s *lookout.State) error {
 		e := lookout.Engine{Rules: list, Settings: set, LogRoot: logRoot, Docker: docker, Notify: notify, Now: time.Now}
 		return e.Scan(ctx, s)
 	})
-	if err != nil || !report {
-		return err // rules that are not used are listed on the page, not logged every minute
+	if !report {
+		return errors.Join(settingsErr, err) // rules that are not used are listed on the page, not logged every minute
+	}
+	if err != nil {
+		return err // the page shows the settings' trouble with the state
 	}
 	return show(out, map[string]bool{"scanned": true})
 }
@@ -105,12 +106,8 @@ func scan(ctx context.Context, out io.Writer, report bool) error {
 func status(out io.Writer) error {
 	set, settingsErr := settings()
 	list, refused := rules()
-	release, err := lookout.Lock(runDir)
-	if err != nil {
-		return err
-	}
+	// No lock: a running check may hold it for long, and the file is replaced in one step.
 	s, stateErr := lookout.ReadState(runDir)
-	release()
 	sources := make([]*lookout.SourceState, 0, len(s.Sources))
 	for _, v := range s.Sources {
 		sources = append(sources, v)
@@ -125,6 +122,10 @@ func status(out io.Writer) error {
 		if e != nil {
 			warnings = append(warnings, e.Error())
 		}
+	}
+	if n := len(s.Pending); n > 0 && set.Enabled && set.Notify != "off" {
+		warnings = append(warnings, fmt.Sprintf("%d notification(s) could not be sent yet, as MOS's notification service did not take them. "+
+			"They are tried again at each check; Clear the list drops them.", n))
 	}
 	answer := map[string]any{"enabled": set.Enabled, "rules": len(list), "refused": refused, "sources": sources,
 		"findings": findings, "warnings": warnings}
@@ -149,6 +150,9 @@ func command(ctx context.Context, out io.Writer, args []string) error {
 			for _, f := range s.Findings {
 				if f.ID == args[1] {
 					f.Acked, found = !f.Acked, true
+					if f.Acked { // seen on the page: no need to notify it later
+						s.Pending = slices.DeleteFunc(s.Pending, func(p *lookout.Pending) bool { return p.Rule == f.Rule })
+					}
 				}
 			}
 			return nil
@@ -178,7 +182,7 @@ func command(ctx context.Context, out io.Writer, args []string) error {
 		return nil
 	case args[0] == "clear": // the findings only: what was read stays read
 		err := withState(func(s *lookout.State) error {
-			s.Findings = nil
+			s.Findings, s.Pending = nil, nil
 			return nil
 		})
 		if err != nil {
@@ -186,11 +190,9 @@ func command(ctx context.Context, out io.Writer, args []string) error {
 		}
 		return show(out, map[string]bool{"done": true})
 	case args[0] == "schedule":
-		set, err := settings()
-		if err != nil {
-			return err
-		}
-		if err := writeCron(set.Enabled); err != nil {
+		// Damaged settings: the check is scheduled as the defaults say, and it is said.
+		set, settingsErr := settings()
+		if err := errors.Join(writeCron(set.Enabled), settingsErr); err != nil {
 			return err
 		}
 		return show(out, map[string]bool{"scheduled": set.Enabled})
@@ -205,7 +207,11 @@ func command(ctx context.Context, out io.Writer, args []string) error {
 		slices.Sort(names)
 		return show(out, map[string]any{"containers": names})
 	case args[0] == "remove": // at uninstall
-		return errors.Join(writeCron(false), os.RemoveAll(runDir))
+		// A schedule MOS was not told about keeps its note.
+		if err := writeCron(false); err != nil {
+			return err
+		}
+		return os.RemoveAll(runDir)
 	}
 	return errors.New(usage)
 }

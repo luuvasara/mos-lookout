@@ -41,7 +41,8 @@ func ReadSettings(path string) (Settings, error) {
 		err = json.Unmarshal(data, &s)
 	}
 	if err != nil {
-		return DefaultSettings(), fmt.Errorf("%s cannot be used, so the defaults apply: %w. Save the settings again on the Lookout page", path, err)
+		return DefaultSettings(), fmt.Errorf("%s cannot be used, so the defaults apply: the logs are checked, notifications are off, "+
+			"no container is read and no error is muted. Open Settings on the Lookout page and press Save to write it anew (%w)", path, err)
 	}
 	d := DefaultSettings()
 	if s.Notify != "critical" && s.Notify != "warning" {
@@ -67,13 +68,23 @@ type SourceState struct {
 
 // State is what is kept between two looks. It lives in memory, as the logs do.
 type State struct {
-	Scanned   time.Time               `json:"scanned"`
-	Positions map[string]*Position    `json:"positions"`
-	Since     map[string]time.Time    `json:"container_since"`
-	Bursts    map[string]*Burst       `json:"bursts"`
-	Notified  map[string]time.Time    `json:"notified"`
-	Sources   map[string]*SourceState `json:"sources"`
-	Findings  []*Finding              `json:"findings"`
+	Scanned   time.Time            `json:"scanned"`
+	Positions map[string]*Position `json:"positions"`
+	Since     map[string]time.Time `json:"container_since"`
+	Bursts    map[string]*Burst    `json:"bursts"`
+	Notified  map[string]time.Time `json:"notified"`
+	Pending   []*Pending           `json:"pending,omitempty"` // notifications not sent yet
+	// Of each container: when it was first read, and its last lines.
+	Watched  map[string]time.Time    `json:"container_watched"`
+	Recent   map[string][]string     `json:"container_recent"`
+	Sources  map[string]*SourceState `json:"sources"`
+	Findings []*Finding              `json:"findings"`
+}
+
+// Pending is a notification that is due, one per rule at most.
+type Pending struct {
+	Rule   string `json:"rule_id"`
+	Source string `json:"log_source"`
 }
 
 // Engine is one look at the logs.
@@ -85,6 +96,9 @@ type Engine struct {
 	Notify   func(title, message, priority string) error
 	Now      func() time.Time
 }
+
+// All containers of one look share this; MOS gives the page 60 seconds.
+const containersTime = 20 * time.Second
 
 func (s *State) init() {
 	if s.Positions == nil {
@@ -99,19 +113,26 @@ func (s *State) init() {
 	if s.Notified == nil {
 		s.Notified = map[string]time.Time{}
 	}
+	if s.Watched == nil {
+		s.Watched = map[string]time.Time{}
+	}
+	if s.Recent == nil {
+		s.Recent = map[string][]string{}
+	}
 	if s.Sources == nil {
 		s.Sources = map[string]*SourceState{}
 	}
 }
 
-// Scan reads what is new in every log. The first look of a boot lists what the
-// logs hold already and notifies nothing.
+// Scan reads what is new in every log. What a log held when the first look of a
+// boot found it, and what a container printed before it was first read, is
+// listed and not notified, however many looks it takes to read.
 func (e *Engine) Scan(ctx context.Context, s *State) error {
 	s.init()
 	first := s.Scanned.IsZero()
 	now := e.Now()
 	var fresh []*Finding
-	hit := func(source, class string, container bool, before []string, line string, at time.Time) {
+	hit := func(source, class string, container, old bool, before []string, line string, at time.Time) {
 		for _, r := range Match(e.Rules, line, class, container, before) {
 			count, from := 1, time.Time{}
 			if r.Rate != nil {
@@ -126,7 +147,7 @@ func (e *Engine) Scan(ctx context.Context, s *State) error {
 				}
 				count, from = 1+held, time.Unix(start, 0).In(at.Location())
 			}
-			if f := add(&s.Findings, r, source, line, at, count, from); f != nil {
+			if f := add(&s.Findings, r, source, line, at, count, from); f != nil && !old {
 				fresh = append(fresh, f)
 			}
 		}
@@ -145,57 +166,93 @@ func (e *Engine) Scan(ctx context.Context, s *State) error {
 		p := s.Positions[l.Name]
 		if p == nil {
 			p = &Position{}
+			if first {
+				p.Old = -1 // as long as it is now; follow notes how long that is
+			}
 			s.Positions[l.Name] = p
 		}
 		st := state(l.Name)
 		read, err := follow(l.Path, p, func(line string) {
 			st.Lines++
-			hit(l.Name, l.Class, false, p.Recent, line, lineTime(line, now))
-			p.Recent = append(p.Recent, cut(line, maxLine))
-			if len(p.Recent) > recentLines {
-				p.Recent = p.Recent[1:]
-			}
+			hit(l.Name, l.Class, false, p.Offset < p.Old, p.Recent, line, lineTime(line, now))
+			p.Recent = keep(p.Recent, line)
 		})
 		st.Left, st.Skipped = read.Left, st.Skipped+read.Skipped
 		if err != nil {
 			st.Error = Clean(err.Error(), 300)
 		}
 	}
-	for _, c := range e.Settings.Containers {
-		name := "container:" + c
-		present[name] = true
-		st := state(name)
-		last, err := containerLines(ctx, e.Docker, c, s.Since[c], func(line string, at time.Time) {
-			st.Lines++
-			hit(name, "docker", true, nil, line, at)
-		})
-		s.Since[c] = last
-		if err != nil {
-			st.Error = Clean("docker logs failed: "+err.Error()+". Is the container still there and Docker running?", 300)
-		}
-	}
+	e.containers(ctx, s, now, state, present, hit)
 	// A log that is gone for a moment keeps its place; very many gone ones do not.
 	if len(s.Positions) > maxPositions {
 		maps.DeleteFunc(s.Positions, func(name string, _ *Position) bool { return !present[name] })
 	}
 	maps.DeleteFunc(s.Sources, func(name string, _ *SourceState) bool { return !present[name] })
 	s.Scanned = now
-	var err error
-	if !first {
-		err = e.tell(s, fresh, now)
-	}
+	err := e.tell(s, fresh, now)
 	s.Findings = trim(s.Findings)
 	return err
 }
 
+// containers reads the chosen containers. Each gets an even part of the time
+// that is left, so one that hangs does not take the others' turn.
+func (e *Engine) containers(ctx context.Context, s *State, now time.Time, state func(string) *SourceState,
+	present map[string]bool, hit func(string, string, bool, bool, []string, string, time.Time)) {
+	chosen := e.Settings.Containers
+	// One that is taken out and chosen again is new again.
+	gone := func(c string) bool { return !slices.Contains(chosen, c) }
+	maps.DeleteFunc(s.Since, func(c string, _ time.Time) bool { return gone(c) })
+	maps.DeleteFunc(s.Watched, func(c string, _ time.Time) bool { return gone(c) })
+	maps.DeleteFunc(s.Recent, func(c string, _ []string) bool { return gone(c) })
+	end := time.Now().Add(containersTime)
+	if t, ok := ctx.Deadline(); ok && t.Before(end) {
+		end = t
+	}
+	for i, c := range chosen {
+		name := "container:" + c
+		present[name] = true
+		st := state(name)
+		watched, ok := s.Watched[c]
+		if !ok {
+			watched = now
+			s.Watched[c] = now
+		}
+		part, cancel := context.WithTimeout(ctx, time.Until(end)/time.Duration(len(chosen)-i))
+		last, err := containerLines(part, e.Docker, c, s.Since[c], func(line string, at time.Time) {
+			st.Lines++
+			hit(name, "docker", true, !at.After(watched), s.Recent[c], line, at)
+			s.Recent[c] = keep(s.Recent[c], line)
+		})
+		late := part.Err() != nil
+		cancel()
+		s.Since[c] = last
+		switch {
+		case late:
+			st.Error = "docker logs took longer than its share of the check's time; what is left is read at the next check."
+		case err != nil:
+			st.Error = Clean("docker logs failed: "+err.Error()+". Is the container still there and Docker running?", 300)
+		}
+	}
+}
+
+// keep adds a line to the last few of its source.
+func keep(recent []string, line string) []string {
+	recent = append(recent, cut(line, maxLine))
+	return recent[max(0, len(recent)-recentLines):]
+}
+
 const maxPositions = 200
+
+const maxPending = 50 // rules that wait for a notification, the worst kept
 
 const maxNotes = 3 // notifications of one look; the rest share one
 
-// tell notifies new serious findings, one per rule and cooldown. The text is
-// the rule's own: nothing of the log line goes out.
+// tell notifies new serious findings, one per rule and cooldown. One that could
+// not be sent waits in the state for the next look. The text is the rule's own:
+// nothing of the log line goes out.
 func (e *Engine) tell(s *State, fresh []*Finding, now time.Time) error {
 	if e.Settings.Notify == "off" || e.Notify == nil {
+		s.Pending = nil
 		return nil
 	}
 	cooldown := time.Duration(e.Settings.CooldownHours) * time.Hour
@@ -203,42 +260,54 @@ func (e *Engine) tell(s *State, fresh []*Finding, now time.Time) error {
 	for _, r := range e.Rules {
 		byID[r.ID] = r
 	}
-	var due []*Rule
-	source := map[string]string{}
+	waits := map[string]bool{}
+	for _, p := range s.Pending {
+		waits[p.Rule] = true
+	}
 	for _, f := range fresh {
-		r := byID[f.Rule]
-		if r.Harmless || rank[r.Severity] < rank[e.Settings.Notify] || slices.Contains(e.Settings.Muted, r.ID) {
-			continue
+		t, told := s.Notified[f.Rule]
+		if !waits[f.Rule] && (!told || now.Sub(t) >= cooldown) {
+			s.Pending = append(s.Pending, &Pending{Rule: f.Rule, Source: f.Source})
+			waits[f.Rule] = true
 		}
-		if t, ok := s.Notified[r.ID]; ok && now.Sub(t) < cooldown {
-			continue
-		}
-		s.Notified[r.ID] = now
-		source[r.ID] = f.Source
-		due = append(due, r)
 	}
-	slices.SortStableFunc(due, func(a, b *Rule) int { return rank[b.Severity] - rank[a.Severity] })
+	// The settings and rules of now count, also for what waited.
+	s.Pending = slices.DeleteFunc(s.Pending, func(p *Pending) bool {
+		r := byID[p.Rule]
+		return r == nil || r.Harmless || rank[r.Severity] < rank[e.Settings.Notify] || slices.Contains(e.Settings.Muted, r.ID)
+	})
+	slices.SortStableFunc(s.Pending, func(a, b *Pending) int { return rank[byID[b.Rule].Severity] - rank[byID[a.Rule].Severity] })
+	s.Pending = s.Pending[:min(len(s.Pending), maxPending)]
+	due := s.Pending
+	var left []*Pending
 	var failed []error
-	send := func(title, message, priority string) {
-		if err := e.Notify(title, message, priority); err != nil {
-			failed = append(failed, err)
-		}
-	}
-	for i, r := range due {
-		if i == maxNotes-1 && len(due) > maxNotes {
-			names := make([]string, 0, len(due)-i)
-			for _, r := range due[i:] {
-				names = append(names, r.Name)
-			}
-			send("Lookout", Clean(fmt.Sprintf("%d more new findings: %s", len(names), strings.Join(names, "; ")), 500), "warning")
-			break
-		}
+	// The first of a group is its worst, so it gives the priority.
+	send := func(group []*Pending, title, message string) {
 		priority := "warning"
-		if r.Severity == "critical" {
+		if byID[group[0].Rule].Severity == "critical" {
 			priority = "alert"
 		}
-		send("Lookout: "+r.Name, Clean(fmt.Sprintf("Found in %s. %s What to check: %s", source[r.ID], r.Description, r.Recommendation), 800), priority)
+		if err := e.Notify(title, message, priority); err != nil {
+			failed, left = append(failed, err), append(left, group...)
+			return
+		}
+		for _, p := range group {
+			s.Notified[p.Rule] = now
+		}
 	}
+	for i, p := range due {
+		r := byID[p.Rule]
+		if i == maxNotes-1 && len(due) > maxNotes {
+			names := make([]string, 0, len(due)-i)
+			for _, p := range due[i:] {
+				names = append(names, byID[p.Rule].Name)
+			}
+			send(due[i:], "Lookout", Clean(fmt.Sprintf("%d more new findings: %s", len(names), strings.Join(names, "; ")), 500))
+			break
+		}
+		send(due[i:i+1], "Lookout: "+r.Name, Clean(fmt.Sprintf("Found in %s. %s What to check: %s", p.Source, r.Description, r.Recommendation), 800))
+	}
+	s.Pending = left
 	return errors.Join(failed...)
 }
 

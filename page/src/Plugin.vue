@@ -3,6 +3,9 @@
     <v-alert v-if="error" type="error" class="mb-4" closable @click:close="error = ''">{{ error }}</v-alert>
     <v-alert v-if="message" type="info" class="mb-4" closable @click:close="message = ''">{{ message }}</v-alert>
 
+    <v-alert v-if="unreadable" type="error" class="mb-4">{{ unreadable }}</v-alert>
+    <v-alert v-for="w in status?.warnings || []" :key="w" type="warning" class="mb-4">{{ w }}</v-alert>
+
     <v-tabs v-model="tab" color="primary" class="mb-4">
       <v-tab value="findings">Findings</v-tab>
       <v-tab value="known">Known errors</v-tab>
@@ -57,7 +60,7 @@
                 <p v-if="item.flood" class="text-caption text-medium-emphasis">Many different lines of this kind arrived at once, so they share one finding.</p>
                 <div class="d-flex flex-wrap ga-2 mt-2">
                   <v-btn variant="tonal" :disabled="busy" @click="ack(item)">{{ item.acknowledged ? 'Show again' : 'Acknowledge' }}</v-btn>
-                  <v-btn variant="text" :disabled="busy || !settings" @click="mute(item.rule_id)">{{ item.muted ? 'Unmute this error' : 'Mute this error' }}</v-btn>
+                  <v-btn variant="text" :disabled="busy || !settings || !!unreadable" @click="mute(item.rule_id)">{{ item.muted ? 'Unmute this error' : 'Mute this error' }}</v-btn>
                 </div>
                 <p class="text-caption text-medium-emphasis mt-1">Acknowledge hides this finding. Mute hides every finding of this kind and never notifies it.</p>
               </td>
@@ -93,7 +96,7 @@
               <pre class="line">{{ r.pattern }}</pre>
               <p v-if="r.rate" class="text-caption">Counts only when {{ r.rate.count }} such lines arrive within {{ r.rate.seconds }} seconds.</p>
               <p class="text-caption text-medium-emphasis" style="overflow-wrap: anywhere">From: {{ r.source }}</p>
-              <v-btn variant="text" :disabled="busy || !settings" @click="mute(r.id)">{{ isMuted(r.id) ? 'Unmute' : 'Mute' }}</v-btn>
+              <v-btn variant="text" :disabled="busy || !settings || !!unreadable" @click="mute(r.id)">{{ isMuted(r.id) ? 'Unmute' : 'Mute' }}</v-btn>
             </v-expansion-panel-text>
           </v-expansion-panel>
         </v-expansion-panels>
@@ -164,6 +167,7 @@
 <script setup>
 import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue';
 import { getSettings, lookout, saveSettings } from './api.js';
+import { latest, readSettings, saveDraft, toggleMute } from './state.js';
 import { emptyText, level, LEVELS, rows, search, sourceNotes, SURE, when } from './view.js';
 import Help from './Help.vue';
 
@@ -173,6 +177,7 @@ const rules = ref([]);
 const refused = ref([]);
 const settings = ref(null);
 const saved = ref({ muted: [] });
+const unreadable = ref('');
 const containers = ref([]);
 const containerNote = ref('');
 const query = ref('');
@@ -207,7 +212,7 @@ const checked = computed(() => {
   if (!s.scanned) return 'Not checked since the server started.';
   return `Last checked ${when(s.scanned)}: ${s.sources.map((x) => x.name).join(', ') || 'no log found'}.`;
 });
-const notes = computed(() => [...(status.value?.warnings || []), ...sourceNotes(status.value?.sources)]);
+const notes = computed(() => sourceNotes(status.value?.sources));
 const found = computed(() => search(rules.value, query.value));
 // A chosen container that is gone stays in the list, so it can be taken out.
 const containerItems = computed(() => [...new Set([...containers.value, ...(settings.value?.containers || [])])]);
@@ -227,20 +232,29 @@ const attempt = async (fn) => {
   }
 };
 
-const refresh = async () => {
-  status.value = await lookout('status');
+// An answer that took long does not replace a newer one.
+const refresh = latest(() => lookout('status'), (s) => { status.value = s; });
+// The two fields the page's changes work on.
+const store = {
+  get draft() { return settings.value; },
+  get saved() { return saved.value; },
+  set saved(v) { saved.value = v; },
 };
 
 const loadSettings = async () => {
-  const s = await getSettings();
-  settings.value = { enabled: true, notify: 'off', notify_cooldown_hours: 6, ...s, muted: s.muted || [], containers: s.containers || [] };
-  saved.value = JSON.parse(JSON.stringify(settings.value));
+  const read = await readSettings(getSettings);
+  settings.value = read.settings;
+  saved.value = JSON.parse(JSON.stringify(read.settings));
+  unreadable.value = read.problem;
 };
 
 const scan = () => attempt(async () => {
-  const answer = await lookout('scan', '--report');
-  if (answer.skipped) message.value = answer.skipped;
-  await refresh();
+  try {
+    const answer = await lookout('scan', '--report');
+    if (answer.skipped) message.value = answer.skipped;
+  } finally {
+    await refresh(); // a failed notification is in the state too
+  }
 });
 const clear = () => attempt(async () => {
   await lookout('clear');
@@ -251,30 +265,27 @@ const ack = (item) => attempt(async () => {
   await refresh();
 });
 // Muting saves at once, and only the muted list: other unsaved changes stay unsaved.
-const mute = (id) => attempt(async () => {
-  const muted = isMuted(id) ? saved.value.muted.filter((m) => m !== id) : [...saved.value.muted, id];
-  await saveSettings({ ...saved.value, muted });
-  saved.value = { ...saved.value, muted };
-  settings.value.muted = [...muted];
-});
+const mute = (id) => attempt(() => toggleMute(store, id, saveSettings));
 const save = () => attempt(async () => {
-  const hours = Math.round(Number(settings.value.notify_cooldown_hours));
-  settings.value.notify_cooldown_hours = hours >= 1 && hours <= 168 ? hours : 6;
-  await saveSettings(settings.value);
-  saved.value = JSON.parse(JSON.stringify(settings.value));
+  await saveDraft(store, saveSettings);
+  unreadable.value = '';
   await lookout('schedule');
   message.value = 'Saved.';
   await refresh();
 });
 
-watch(tab, async (t) => {
-  if (t !== 'settings') return;
+const listContainers = latest(async () => {
   try {
-    containers.value = (await lookout('containers')).containers;
-    containerNote.value = containers.value.length ? '' : 'There is no container yet.';
+    return { names: (await lookout('containers')).containers };
   } catch (e) {
-    containerNote.value = e.message;
+    return { note: e.message };
   }
+}, ({ names, note }) => {
+  if (names) containers.value = names;
+  containerNote.value = note ?? (names.length ? '' : 'There is no container yet.');
+});
+watch(tab, (t) => {
+  if (t === 'settings') listContainers();
 });
 
 // The list follows the checks without a reload.

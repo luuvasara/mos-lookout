@@ -67,8 +67,6 @@ var ContainerName = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$`)
 // containerLines gives the lines a container wrote after since, and the time of
 // the last one. Docker writes each line with its time in front.
 func containerLines(ctx context.Context, docker, name string, since time.Time, line func(string, time.Time)) (time.Time, error) {
-	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
-	defer cancel()
 	args := []string{"logs", "--timestamps", "--tail", containerTail}
 	if !since.IsZero() {
 		args = append(args, "--since", since.Format(time.RFC3339Nano))
@@ -81,6 +79,8 @@ func containerLines(ctx context.Context, docker, name string, since time.Time, l
 	defer out.Close()
 	cmd.Stdout, cmd.Stderr = w, w // a container's two streams come out on two
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	// At the time limit the whole group goes: a child would keep the pipe open.
+	cmd.Cancel = func() error { return syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL) }
 	err = cmd.Start()
 	w.Close()
 	if err != nil {
