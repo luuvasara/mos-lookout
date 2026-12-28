@@ -5,7 +5,7 @@
   "repository": "https://github.com/luuvasara/mos-lookout",
   "driver": false,
   "settings": true,
-  "icon": "",
+  "icon": "https://raw.githubusercontent.com/luuvasara/mos-templates/main/images/lookout.png",
   "homepage": "https://github.com/luuvasara/mos-lookout",
   "support": "https://github.com/luuvasara/mos-lookout/issues",
   "author": "luuvasara",
