@@ -574,8 +574,8 @@
     "syslog"
    ],
    "severity": "warning",
-   "description": "The disk counted checksum errors on the link between disk and controller. This points at the link more than at the disk’s surface.",
-   "recommendation": "Replace or reseat the SATA/SAS cable, try another port, check the backplane. The counter never goes down: watch whether it still rises.",
+   "description": "A line names the count of checksum errors on the link between disk and controller. This points at the link more than at the disk’s surface.",
+   "recommendation": "Look at the raw value. If it rises, reseat or replace the SATA/SAS cable, try another port, check the backplane. The counter never goes down.",
    "confidence": "likely",
    "source": "unraid-lookout rules.json: smart-udma-crc; text not checked against the program that writes the line",
    "setting_path": "Disks"
@@ -589,8 +589,8 @@
     "syslog"
    ],
    "severity": "critical",
-   "description": "The disk has moved bad sectors to spare ones.",
-   "recommendation": "Watch the count in SMART. If it rises, copy what matters and plan a replacement.",
+   "description": "A line names the count of sectors the disk has moved to spare ones. The line alone does not show that the count is above zero.",
+   "recommendation": "Look at the raw value in SMART. If it is above zero and rises, copy what matters and plan a replacement.",
    "confidence": "likely",
    "source": "unraid-lookout rules.json: smart-reallocated; text not checked against the program that writes the line",
    "setting_path": "Disks"
@@ -809,16 +809,16 @@
   {
    "id": "btrfs-degraded",
    "category": "filesystem",
-   "name": "BTRFS mounting degraded",
+   "name": "BTRFS degraded mounts allowed",
    "pattern": "BTRFS.*allowing degraded mounts",
    "log_sources": [
     "syslog"
    ],
-   "severity": "critical",
-   "description": "A Btrfs pool is mounted with a device missing. Its redundancy is reduced or gone.",
-   "recommendation": "Find the missing device on the Disks page; replace it before anything else fails.",
+   "severity": "info",
+   "description": "A Btrfs pool was mounted with the degraded option, which lets it mount with a device missing. This line does not say that one is missing.",
+   "recommendation": "Nothing to do for this line alone. A missing device is reported as “devid N uuid ... is missing”; check the pool’s devices on the Disks page.",
    "confidence": "likely",
-   "source": "unraid-lookout rules.json: btrfs-degraded; text not checked against the program that writes the line",
+   "source": "Linux v6.18 fs/btrfs/super.c:1453 (the option), volumes.c:6954-6962 (the missing-device line)",
    "setting_path": "Pools"
   },
   {
@@ -967,7 +967,7 @@
    ],
    "severity": "critical",
    "description": "A ZFS pool or device is degraded, faulted or unavailable.",
-   "recommendation": "Run zpool status and replace the failed device.",
+   "recommendation": "Run zpool status. Check the cable and SMART data of the device it names; replace it only if the disk itself has failed.",
    "confidence": "likely",
    "source": "unraid-lookout rules.json: zfs-pool-degraded; text not checked against the program that writes the line",
    "setting_path": "Pools"
@@ -983,7 +983,7 @@
    "severity": "warning",
    "confidence": "likely",
    "description": "A FAT file system, ex. the MOS boot stick, was not unmounted cleanly or is damaged.",
-   "recommendation": "Back up /boot, then check the stick on another computer with fsck.fat or chkdsk. Replace a stick with repeated errors.",
+   "recommendation": "Back up /boot, then check the stick on another computer with fsck.fat or chkdsk. Replace a stick that keeps reporting errors after that.",
    "source": "Linux FAT driver wording; not taken from MOS source; text not checked against the program that writes the line"
   },
   {
@@ -1463,7 +1463,7 @@
    ],
    "severity": "critical",
    "description": "ECC memory found an error it could not correct.",
-   "recommendation": "Identify the DIMM (lines around it) and replace it.",
+   "recommendation": "Identify the DIMM (lines around it), reseat it and test the memory; replace it if errors return.",
    "confidence": "likely",
    "source": "unraid-lookout rules.json: edac-uncorrected; text not checked against the program that writes the line"
   },
@@ -1815,7 +1815,7 @@
    "severity": "warning",
    "description": "The web server logged an error.",
    "recommendation": "If the web interface works, a single one needs no action.",
-   "exclude_pattern": "open socket|: aborting$|mos-api\\.sock",
+   "exclude_pattern": "open socket|: aborting$|connect\\(\\) to unix:/run/mos-api\\.sock failed",
    "confidence": "likely",
    "source": "unraid-lookout rules.json: nginx-error; text not checked against the program that writes the line"
   }

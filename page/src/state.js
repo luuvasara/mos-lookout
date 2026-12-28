@@ -48,3 +48,12 @@ export async function readSettings(get) {
     };
   }
 }
+
+// Loads the page, then follows; also after a load that failed, which follow tries again.
+export async function start(load, follow) {
+  try {
+    await load();
+  } finally {
+    follow();
+  }
+}

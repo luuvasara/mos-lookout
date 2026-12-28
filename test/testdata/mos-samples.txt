@@ -66,3 +66,4 @@ container-no-space	container	write /data/x: no space left on device
 !	container	kernel: nmd: disk3 read error, sector=99
 !	container	level=fatal msg="my own program"
 !	docker	Error: database disk image is malformed
+btrfs-degraded	syslog	Dec 27 09:52:47 MOS kernel: BTRFS info (device sdb1): allowing degraded mounts

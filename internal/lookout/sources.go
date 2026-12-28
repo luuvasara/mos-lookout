@@ -2,6 +2,7 @@ package lookout
 
 import (
 	"bufio"
+	"bytes"
 	"context"
 	"io"
 	"os"
@@ -22,8 +23,8 @@ type Log struct {
 const (
 	maxGlob       = 50
 	maxContainers = 20
-	containerTail = "2000"
-	containerMax  = 4 << 20
+	containerTail = "2000"  // of a container's first read
+	containerMax  = 4 << 20 // read of one container in one look; the rest comes next time
 )
 
 // The logs of MOS, under /var/log. A pattern with * names each file it finds.
@@ -64,17 +65,21 @@ var rotated = regexp.MustCompile(`\.(\d+|gz|xz|zst|old)$`)
 // ContainerName is what Docker accepts as a name.
 var ContainerName = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$`)
 
-// containerLines gives the lines a container wrote after since, and the time of
-// the last one. Docker writes each line with its time in front.
-func containerLines(ctx context.Context, docker, name string, since time.Time, line func(string, time.Time)) (time.Time, error) {
-	args := []string{"logs", "--timestamps", "--tail", containerTail}
-	if !since.IsZero() {
-		args = append(args, "--since", since.Format(time.RFC3339Nano))
+// containerLines gives the lines a container wrote after since, oldest first,
+// and the time of the last one given; more says that the limit of one look was
+// reached. Docker writes each line with its time in front. --tail is for the
+// first read only: with --since, Docker would drop the oldest of the new lines.
+func containerLines(ctx context.Context, docker, name string, since time.Time, line func(string, time.Time)) (last time.Time, more bool, err error) {
+	args := []string{"logs", "--timestamps"}
+	if since.IsZero() {
+		args = append(args, "--tail", containerTail)
+	} else {
+		args = append(args, "--since", since.UTC().Format(time.RFC3339Nano))
 	}
 	cmd := exec.CommandContext(ctx, docker, append(args, "--", name)...)
 	out, w, err := os.Pipe()
 	if err != nil {
-		return since, err
+		return since, false, err
 	}
 	defer out.Close()
 	cmd.Stdout, cmd.Stderr = w, w // a container's two streams come out on two
@@ -84,14 +89,18 @@ func containerLines(ctx context.Context, docker, name string, since time.Time, l
 	err = cmd.Start()
 	w.Close()
 	if err != nil {
-		return since, err
+		return since, false, err
 	}
-	last := since
-	in := bufio.NewReaderSize(io.LimitReader(out, containerMax), chunk)
+	last = since
+	limited := &io.LimitedReader{R: out, N: containerMax}
+	in := bufio.NewReaderSize(limited, chunk)
 	skip := false
 	for {
 		b, err := in.ReadSlice('\n')
-		if len(b) > 0 && !skip {
+		// A record that the limit or the clock cut short is left for the next look.
+		short := err != nil && err != bufio.ErrBufferFull && b != nil && !bytes.HasSuffix(b, []byte("\n")) &&
+			(limited.N == 0 || ctx.Err() != nil)
+		if len(b) > 0 && !skip && !short {
 			stamp, text, _ := strings.Cut(strings.TrimRight(string(b), "\r\n"), " ")
 			// --since includes the line at that time, which was read before.
 			if t, perr := time.Parse(time.RFC3339Nano, stamp); perr == nil && t.After(since) {
@@ -108,7 +117,11 @@ func containerLines(ctx context.Context, docker, name string, since time.Time, l
 			break
 		}
 	}
-	// What is past the limit is read and dropped, so that docker can end.
-	_, _ = io.Copy(io.Discard, out) // the command's own error below says what failed
-	return last, cmd.Wait()
+	if limited.N == 0 {
+		// The rest stays with Docker and is asked for again.
+		_ = cmd.Cancel() // ended already: nothing to end
+		_ = cmd.Wait()   // ended here, so its status says nothing
+		return last, true, nil
+	}
+	return last, false, cmd.Wait()
 }

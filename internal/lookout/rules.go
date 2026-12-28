@@ -11,6 +11,7 @@ import (
 	"regexp/syntax"
 	"slices"
 	"strings"
+	"unicode"
 )
 
 const (
@@ -123,7 +124,8 @@ func (r *Rule) prepare() (err error) {
 func needed(re *syntax.Regexp) []string {
 	switch re.Op {
 	case syntax.OpLiteral:
-		if s := strings.ToLower(string(re.Rune)); len(s) >= 3 {
+		// Only plain letters: of others, lower case does not cover what (?i) matches.
+		if s := strings.ToLower(string(re.Rune)); len(s) >= 3 && !strings.ContainsFunc(s, func(r rune) bool { return r > unicode.MaxASCII }) {
 			return []string{s}
 		}
 	case syntax.OpCapture, syntax.OpPlus:
@@ -244,6 +246,7 @@ func (r *Rule) reads(class string, container bool) bool {
 // just before it.
 func Match(rules []*Rule, line, class string, container bool, before []string) []*Rule {
 	low := strings.ToLower(line)
+	low = strings.ReplaceAll(low, "ſ", "s") // (?i) takes the long s for an s
 	var hits []*Rule
 	for _, r := range rules {
 		if !r.reads(class, container) {

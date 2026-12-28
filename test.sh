@@ -18,7 +18,7 @@ on() { # a command, here or on the build host
 	if [ -n "${BUILD_HOST:-}" ]; then ssh "$BUILD_HOST" "${BUILD_WRAP:-} $1"; else sh -c "${BUILD_WRAP:-} $1"; fi
 }
 
-tar -c go.mod main.go cron.go main_test.go internal kb functions settings.json maintainer.json plugins test build.sh test.sh |
+tar -c go.mod main.go cron.go ./*_test.go internal kb functions settings.json maintainer.json plugins test build.sh test.sh |
 	on "$cmd"
 
 # The page's own logic.

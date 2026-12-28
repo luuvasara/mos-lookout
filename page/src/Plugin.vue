@@ -139,7 +139,7 @@
             <v-select id="f-containers" v-model="settings.containers" :items="containerItems" multiple chips variant="outlined"
               density="compact" hide-details aria-describedby="f-containers-note" />
             <p id="f-containers-note" class="note">Default none, ex. a media server whose database you care about. Their output
-              is read with docker logs, the last 2000 lines at most per check. Only the entries about containers are applied
+              is read with docker logs: the last 2000 lines when first read, then the new lines, 4 MiB at most per check. Only the entries about containers are applied
               to it, as a container can print any line. {{ containerNote }}</p>
           </div>
         </div>
@@ -167,7 +167,7 @@
 <script setup>
 import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue';
 import { getSettings, lookout, saveSettings } from './api.js';
-import { latest, readSettings, saveDraft, toggleMute } from './state.js';
+import { latest, readSettings, saveDraft, start, toggleMute } from './state.js';
 import { emptyText, level, LEVELS, rows, search, sourceNotes, SURE, when } from './view.js';
 import Help from './Help.vue';
 
@@ -293,6 +293,7 @@ const follow = async () => {
   if (left) return;
   if (!busy.value && !document.hidden) {
     try {
+      if (!rules.value.length) await loadRules();
       await refresh();
     } catch (e) {
       error.value = e.message;
@@ -301,14 +302,20 @@ const follow = async () => {
   timer = setTimeout(follow, 30000);
 };
 
-onMounted(() => attempt(async () => {
-  await loadSettings();
+const loadRules = async () => {
   const k = await lookout('rules');
   rules.value = k.rules;
   refused.value = k.refused || [];
-  await refresh();
-  timer = setTimeout(follow, 30000);
-}));
+};
+
+onMounted(() => start(
+  () => attempt(async () => {
+    await loadSettings();
+    await loadRules();
+    await refresh();
+  }),
+  () => { timer = setTimeout(follow, 30000); },
+));
 onUnmounted(() => {
   left = true;
   clearTimeout(timer);

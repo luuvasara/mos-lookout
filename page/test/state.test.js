@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { latest, readSettings, saveDraft, toggleMute } from '../src/state.js';
+import { latest, readSettings, saveDraft, start, toggleMute } from '../src/state.js';
 
 const gate = () => {
   let open;
@@ -56,4 +56,10 @@ test('settings that cannot be read give the defaults and say so', async () => {
   assert.equal(r.settings.notify, 'off');
   assert.match(r.problem, /notifications are off/i);
   assert.match(r.problem, /bad JSON/);
+});
+
+test('the page follows even when its first load fails, and loads then', async () => {
+  let follows = 0;
+  await start(async () => { throw new Error('no answer'); }, () => { follows++; }).catch(() => {});
+  assert.equal(follows, 1);
 });

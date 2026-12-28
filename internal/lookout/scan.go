@@ -218,17 +218,22 @@ func (e *Engine) containers(ctx context.Context, s *State, now time.Time, state 
 			s.Watched[c] = now
 		}
 		part, cancel := context.WithTimeout(ctx, time.Until(end)/time.Duration(len(chosen)-i))
-		last, err := containerLines(part, e.Docker, c, s.Since[c], func(line string, at time.Time) {
+		last, more, err := containerLines(part, e.Docker, c, s.Since[c], func(line string, at time.Time) {
 			st.Lines++
 			hit(name, "docker", true, !at.After(watched), s.Recent[c], line, at)
 			s.Recent[c] = keep(s.Recent[c], line)
 		})
 		late := part.Err() != nil
 		cancel()
+		if last.IsZero() && err == nil && !late {
+			last = watched // nothing yet: what comes from here on is asked for in full
+		}
 		s.Since[c] = last
 		switch {
 		case late:
 			st.Error = "docker logs took longer than its share of the check's time; what is left is read at the next check."
+		case more:
+			st.Error = "printed more than 4 MiB since the last check; the rest is read at the next checks, so it shows late."
 		case err != nil:
 			st.Error = Clean("docker logs failed: "+err.Error()+". Is the container still there and Docker running?", 300)
 		}

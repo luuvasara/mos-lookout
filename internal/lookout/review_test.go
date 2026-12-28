@@ -110,7 +110,7 @@ func TestNewlySelectedContainerIsNotNotified(t *testing.T) {
 	docker, out := output(t)
 	r.e.Docker = docker
 	r.scan()
-	set(t, out, "2026-12-27T10:00:00.000000001Z SqliteError: database is locked\n")
+	set(t, out, r.now.Add(-time.Hour).UTC().Format(time.RFC3339Nano)+" SqliteError: database is locked\n")
 	r.e.Settings.Containers = []string{"web"}
 	r.scan()
 	r.want("docker-sqlite-locked", 1, 1)

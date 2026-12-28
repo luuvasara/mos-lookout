@@ -80,6 +80,17 @@ var stamps = []struct {
 	{regexp.MustCompile(`^(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\.\d+[+-]\d{4})`), "2006-01-02 15:04:05.000-0700", false},
 }
 
+// latestYear gives a date without a year the latest year in which it exists and
+// is not ahead of now; Feb 29 is only in a leap year.
+func latestYear(t, now time.Time) time.Time {
+	for year := now.Year(); ; year-- {
+		d := time.Date(year, t.Month(), t.Day(), t.Hour(), t.Minute(), t.Second(), t.Nanosecond(), t.Location())
+		if d.Month() == t.Month() && !d.After(now.Add(24*time.Hour)) || year <= now.Year()-8 {
+			return d
+		}
+	}
+}
+
 // lineTime reads the time a line gives, or returns now.
 func lineTime(line string, now time.Time) time.Time {
 	for _, s := range stamps {
@@ -92,10 +103,7 @@ func lineTime(line string, now time.Time) time.Time {
 			break
 		}
 		if s.year {
-			t = t.AddDate(now.Year()-t.Year(), 0, 0)
-			if t.After(now.Add(24 * time.Hour)) {
-				t = t.AddDate(-1, 0, 0)
-			}
+			t = latestYear(t, now)
 		}
 		if t.After(now) {
 			return now

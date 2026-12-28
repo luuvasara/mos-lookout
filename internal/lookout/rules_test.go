@@ -50,6 +50,9 @@ func samples(t *testing.T, file string, tabbed bool) (list []sample) {
 		}
 		list = append(list, s)
 	}
+	if err := in.Err(); err != nil {
+		t.Fatal(err) // a part of the samples must not pass for all of them
+	}
 	return list
 }
 
