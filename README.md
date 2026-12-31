@@ -1,3 +1,5 @@
+<img src="images/lookout.png" alt="Lookout icon" width="96" align="right">
+
 # mos-lookout
 
 A plugin for [MOS](https://docs.mos-official.net/), the Modular Operating System for NAS (network-attached storage) and homelab servers. It is a log checker: it reads the server's logs (syslog, Docker, libvirt, the MOS API, SnapRAID, Samba, nginx), finds lines that are known errors, and says for each what it means, what to check, how sure that is and whether it is harmless. It is made for troubleshooting disks, btrfs, ZFS, XFS, SMB shares, NVMe drives, containers and virtual machines without searching the web for every line.
