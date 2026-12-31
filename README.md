@@ -4,6 +4,20 @@
 
 A plugin for [MOS](https://docs.mos-official.net/), the Modular Operating System for NAS (network-attached storage) and homelab servers. It is a log checker: it reads the server's logs (syslog, Docker, libvirt, the MOS API, SnapRAID, Samba, nginx), finds lines that are known errors, and says for each what it means, what to check, how sure that is and whether it is harmless. It is made for troubleshooting disks, btrfs, ZFS, XFS, SMB shares, NVMe drives, containers and virtual machines without searching the web for every line.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/screenshot-1-dark.png">
+  <img src="images/screenshot-1.png" alt="Lookout findings: known errors found in the logs with severity, count and time, one opened to show what it means, what to check and the log line">
+</picture>
+
+*Each finding says in plain words what the log line means and what to check.*
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/screenshot-2-dark.png">
+  <img src="images/screenshot-2.png" alt="Searchable list of the known errors Lookout looks for, each with its severity">
+</picture>
+
+*The whole list of known errors can be searched.*
+
 ## Install
 
 Open Settings, System Configuration, MOS Hub Settings and add [mos-templates](https://github.com/luuvasara/mos-templates), the list of our plugins and app templates: `https://github.com/luuvasara/mos-templates`. Then install "Lookout" from the hub.
