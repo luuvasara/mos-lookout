@@ -24,5 +24,9 @@ export async function lookout(...args) {
   throw new Error(String(out || 'The program gave no answer.').slice(0, 500));
 }
 
-export const getSettings = () => call('/settings/lookout');
+// A plugin whose settings were never saved has no file: the page then shows the defaults.
+export const getSettings = () => call('/settings/lookout').catch((e) => {
+  if (/^Settings not found/.test(e.message)) return {};
+  throw e;
+});
 export const saveSettings = (settings) => call('/settings/lookout', settings);

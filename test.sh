@@ -10,7 +10,7 @@ cmd="docker run --rm -i --memory=1500m --memory-swap=1500m $image sh -euc 'mkdir
 	go vet ./...
 	GOARCH=arm64 go vet ./...
 	shellcheck -S warning functions build.sh test.sh test/compare.sh
-	for f in settings.json maintainer.json plugins/*.json kb/rules.json; do jq -e . \$f >/dev/null; done
+	for f in maintainer.json plugins/*.json kb/rules.json; do jq -e . \$f >/dev/null; done
 	go test -p 2 -count=1 ./...
 	go test -run=NONE -bench=. -benchmem ./internal/lookout
 	test -z \"\$unformatted\" || { echo not gofmt-ed: \$unformatted; exit 1; }'"
@@ -18,7 +18,10 @@ on() { # a command, here or on the build host
 	if [ -n "${BUILD_HOST:-}" ]; then ssh "$BUILD_HOST" "${BUILD_WRAP:-} $1"; else sh -c "${BUILD_WRAP:-} $1"; fi
 }
 
-tar -c go.mod main.go cron.go ./*_test.go internal kb functions settings.json maintainer.json plugins test build.sh test.sh |
+# no settings.json in the repository: the defaults are in the program, and a file here could replace saved settings
+root=
+[ ! -f settings.json ] || root=settings.json
+tar -c go.mod page/plugin.config.js page/vite.config.js $root main.go cron.go ./*_test.go internal kb functions maintainer.json plugins test build.sh test.sh |
 	on "$cmd"
 
 # The page's own logic.
