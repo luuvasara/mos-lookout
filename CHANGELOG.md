@@ -1,5 +1,9 @@
 # Changelog
 
+## next
+
+- Words in tinted boxes and chips are written in the text colour, so that they can be read in the light theme too (orange on light orange was 2.1:1). The tint and the icon keep the colour.
+
 ## 0.1.1
 
 - Help buttons: the explanation now shows when the button is reached with the keyboard; Tab goes on and Escape closes it.
