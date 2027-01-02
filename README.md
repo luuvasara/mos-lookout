@@ -4,6 +4,10 @@
 
 A plugin for [MOS](https://docs.mos-official.net/), the Modular Operating System for NAS (network-attached storage) and homelab servers. It is a log checker: it reads the server's logs (syslog, Docker, libvirt, the MOS API, SnapRAID, Samba, nginx), finds lines that are known errors, and says for each what it means, what to check, how sure that is and whether it is harmless. It is made for troubleshooting disks, btrfs, ZFS, XFS, SMB shares, NVMe drives, containers and virtual machines without searching the web for every line.
 
+## Why this plugin
+
+The logs of a server are full of lines that look alarming, and many of them mean nothing. A few announce a failing disk or a damaged file system. MOS 0.6.4 shows the log; which line is which you find out by searching the web, one line at a time. This plugin was made to do that sorting, and to say how sure it is.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/screenshot-1-dark.png">
   <img src="images/screenshot-1.png" alt="Lookout findings: known errors found in the logs with severity, count and time, one opened to show what it means, what to check and the log line">
